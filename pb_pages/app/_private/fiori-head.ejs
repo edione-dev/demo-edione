@@ -1,0 +1,58 @@
+<%#
+  The SAP Fiori look (Horizon theme: like the system, or light or dark as chosen in the shell bar): include('fiori-head.ejs') in every page's
+  <head>, before the page's own CSS. The files are in pb_pages/fiori/ (public, static):
+  - Base/baseLib/<theme>/css_variables.css: the SAP theme tokens (--sapTextColor, ...) and the 72 font
+    (@sap-theming/theming-base-content 11.36.5)
+  - fd-theme-light.css / fd-theme-dark.css and fd.css: fundamental-styles 0.42.0 (the theme parts and the
+    components we use: icon, button, popover, menu, avatar, bar, user-menu, shellbar, navigation-list, side-nav,
+    flexible-column-layout, title, text, form-label, toolbar, object-status, facet, dynamic-page,
+    icon-tab-bar, message-strip, list, object-list, object-identifier, object-number, input, form-item,
+    message-box, table, textarea, pagination)
+  - favicon.svg: the tab icon (two arrows: messages going both ways)
+  Change v below on every change to a file in pb_pages/fiori/ (Cloudflare keeps each URL for 4 hours). To update the packages:
+  copy the same files from the new npm packages.
+%>
+<% const v = '0.42.0-17' %>
+<link rel="icon" type="image/svg+xml" href="/fiori/favicon.svg?v=<%= v %>">
+<link rel="stylesheet" href="/fiori/Base/baseLib/sap_horizon/css_variables.css?v=<%= v %>" media="(prefers-color-scheme: light)" data-theme="light">
+<link rel="stylesheet" href="/fiori/Base/baseLib/sap_horizon_dark/css_variables.css?v=<%= v %>" media="(prefers-color-scheme: dark)" data-theme="dark">
+<link rel="stylesheet" href="/fiori/fd-theme-light.css?v=<%= v %>" media="(prefers-color-scheme: light)" data-theme="light">
+<link rel="stylesheet" href="/fiori/fd-theme-dark.css?v=<%= v %>" media="(prefers-color-scheme: dark)" data-theme="dark">
+<link rel="stylesheet" href="/fiori/fd.css?v=<%= v %>">
+<script>
+  // The theme: "auto" (like the system), "light" or "dark", remembered in this browser (localStorage "ams.theme").
+  // Runs before the page paints, so there is no flash. The shell bar's theme menu calls amsTheme.set().
+  (() => {
+    const apply = (t) => {
+      for (const l of document.querySelectorAll("link[data-theme]"))
+        l.media = t === "auto" ? `(prefers-color-scheme: ${l.dataset.theme})` : l.dataset.theme === t ? "all" : "not all"
+      document.documentElement.dataset.theme = t
+      document.documentElement.style.colorScheme = t === "auto" ? "light dark" : t
+    }
+    const get = () => { const t = localStorage.getItem("ams.theme"); return t === "light" || t === "dark" ? t : "auto" }
+    window.amsTheme = {
+      get,
+      set: (t) => { t === "auto" ? localStorage.removeItem("ams.theme") : localStorage.setItem("ams.theme", t); apply(t) },
+    }
+    apply(get())
+  })()
+</script>
+<%
+  // Cloudflare Web Analytics (no cookies; dashboard: Cloudflare → Web Analytics → demo.edione.dev). The token is
+  // public by design. Loaded only on demo.edione.dev, so our tests on demo-edione.pockethost.io don't count.
+  // Empty token: no beacon.
+  const cfBeaconToken = '1ed12608453d4ea6882dcababaf37baa'
+%>
+<% if (cfBeaconToken) { %>
+<script>
+  if (location.hostname === "demo.edione.dev") {
+    const s = document.createElement("script")
+    s.defer = true
+    s.src = "https://static.cloudflareinsights.com/beacon.min.js"
+    s.dataset.cfBeacon = JSON.stringify({ token: "<%= cfBeaconToken %>" })
+    document.head.appendChild(s)
+  }
+</script>
+<% } %>
+<link rel="preload" href="/fiori/Base/baseLib/baseTheme/fonts/72-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fiori/Base/baseLib/sap_horizon/fonts/SAP-icons.woff2" as="font" type="font/woff2" crossorigin>

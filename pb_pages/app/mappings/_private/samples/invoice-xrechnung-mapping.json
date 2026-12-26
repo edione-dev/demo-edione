@@ -1,0 +1,773 @@
+{
+ "name": "Sample: invoice JSON to XRechnung (UBL Invoice)",
+ "sourceName": "invoice.schema.json",
+ "sourceRoot": "Invoice",
+ "destName": "UBL-Invoice-2.4.xsd",
+ "destRoot": "Invoice",
+ "rules": [
+  {
+   "id": "customization",
+   "target": "CustomizationID",
+   "expr": "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0"
+  },
+  {
+   "id": "profile",
+   "target": "ProfileID",
+   "expr": "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0"
+  },
+  {
+   "id": "number",
+   "target": "ID",
+   "expr": {
+    "src": "number"
+   }
+  },
+  {
+   "id": "date",
+   "target": "IssueDate",
+   "expr": {
+    "src": "date"
+   }
+  },
+  {
+   "id": "due",
+   "target": "DueDate",
+   "expr": {
+    "src": "dueDate"
+   }
+  },
+  {
+   "id": "type",
+   "target": "InvoiceTypeCode",
+   "expr": "380"
+  },
+  {
+   "id": "currency",
+   "target": "DocumentCurrencyCode",
+   "expr": {
+    "src": "currency"
+   }
+  },
+  {
+   "id": "leitweg-id",
+   "target": "BuyerReference",
+   "expr": {
+    "src": "leitwegId"
+   }
+  },
+  {
+   "id": "order",
+   "target": "OrderReference/ID",
+   "expr": {
+    "src": "orderNumber"
+   }
+  },
+  {
+   "id": "seller-endpoint",
+   "target": "AccountingSupplierParty/Party/EndpointID/#text",
+   "expr": {
+    "src": "seller.email"
+   }
+  },
+  {
+   "id": "seller-endpoint-scheme",
+   "target": "AccountingSupplierParty/Party/EndpointID/@schemeID",
+   "expr": "EM"
+  },
+  {
+   "id": "seller-name",
+   "target": "AccountingSupplierParty/Party/PartyName/Name",
+   "expr": {
+    "src": "seller.name"
+   }
+  },
+  {
+   "id": "seller-street",
+   "target": "AccountingSupplierParty/Party/PostalAddress/StreetName",
+   "expr": {
+    "src": "seller.street"
+   }
+  },
+  {
+   "id": "seller-city",
+   "target": "AccountingSupplierParty/Party/PostalAddress/CityName",
+   "expr": {
+    "src": "seller.city"
+   }
+  },
+  {
+   "id": "seller-zip",
+   "target": "AccountingSupplierParty/Party/PostalAddress/PostalZone",
+   "expr": {
+    "src": "seller.zip"
+   }
+  },
+  {
+   "id": "seller-country",
+   "target": "AccountingSupplierParty/Party/PostalAddress/Country/IdentificationCode",
+   "expr": {
+    "src": "seller.country"
+   }
+  },
+  {
+   "id": "seller-vat",
+   "target": "AccountingSupplierParty/Party/PartyTaxScheme/CompanyID",
+   "expr": {
+    "src": "seller.vatId"
+   }
+  },
+  {
+   "id": "seller-vat-scheme",
+   "target": "AccountingSupplierParty/Party/PartyTaxScheme/TaxScheme",
+   "when": "1"
+  },
+  {
+   "id": "seller-vat-scheme-id",
+   "target": "AccountingSupplierParty/Party/PartyTaxScheme/TaxScheme/ID",
+   "expr": "VAT"
+  },
+  {
+   "id": "seller-legal-name",
+   "target": "AccountingSupplierParty/Party/PartyLegalEntity/RegistrationName",
+   "expr": {
+    "src": "seller.name"
+   }
+  },
+  {
+   "id": "seller-contact-name",
+   "target": "AccountingSupplierParty/Party/Contact/Name",
+   "expr": {
+    "src": "seller.contact.name"
+   }
+  },
+  {
+   "id": "seller-contact-phone",
+   "target": "AccountingSupplierParty/Party/Contact/Telephone",
+   "expr": {
+    "src": "seller.contact.phone"
+   }
+  },
+  {
+   "id": "seller-contact-email",
+   "target": "AccountingSupplierParty/Party/Contact/ElectronicMail",
+   "expr": {
+    "src": "seller.contact.email"
+   }
+  },
+  {
+   "id": "buyer-endpoint",
+   "target": "AccountingCustomerParty/Party/EndpointID/#text",
+   "expr": {
+    "src": "buyer.email"
+   }
+  },
+  {
+   "id": "buyer-endpoint-scheme",
+   "target": "AccountingCustomerParty/Party/EndpointID/@schemeID",
+   "expr": "EM"
+  },
+  {
+   "id": "buyer-name",
+   "target": "AccountingCustomerParty/Party/PartyName/Name",
+   "expr": {
+    "src": "buyer.name"
+   }
+  },
+  {
+   "id": "buyer-street",
+   "target": "AccountingCustomerParty/Party/PostalAddress/StreetName",
+   "expr": {
+    "src": "buyer.street"
+   }
+  },
+  {
+   "id": "buyer-city",
+   "target": "AccountingCustomerParty/Party/PostalAddress/CityName",
+   "expr": {
+    "src": "buyer.city"
+   }
+  },
+  {
+   "id": "buyer-zip",
+   "target": "AccountingCustomerParty/Party/PostalAddress/PostalZone",
+   "expr": {
+    "src": "buyer.zip"
+   }
+  },
+  {
+   "id": "buyer-country",
+   "target": "AccountingCustomerParty/Party/PostalAddress/Country/IdentificationCode",
+   "expr": {
+    "src": "buyer.country"
+   }
+  },
+  {
+   "id": "buyer-legal-name",
+   "target": "AccountingCustomerParty/Party/PartyLegalEntity/RegistrationName",
+   "expr": {
+    "src": "buyer.name"
+   }
+  },
+  {
+   "id": "delivery-date",
+   "target": "Delivery/ActualDeliveryDate",
+   "expr": {
+    "src": "deliveryDate"
+   }
+  },
+  {
+   "id": "payment-code-record",
+   "target": "PaymentMeans/PaymentMeansCode",
+   "when": "1"
+  },
+  {
+   "id": "payment-code",
+   "target": "PaymentMeans/PaymentMeansCode/#text",
+   "expr": "58"
+  },
+  {
+   "id": "payment-id",
+   "target": "PaymentMeans/PaymentID",
+   "expr": {
+    "src": "number"
+   }
+  },
+  {
+   "id": "payment-iban",
+   "target": "PaymentMeans/PayeeFinancialAccount/ID",
+   "expr": {
+    "src": "seller.iban"
+   }
+  },
+  {
+   "id": "payment-terms",
+   "target": "PaymentTerms/Note",
+   "expr": {
+    "src": "paymentTerms"
+   }
+  },
+  {
+   "id": "tax-total",
+   "target": "TaxTotal/TaxAmount/#text",
+   "expr": {
+    "fn": "round",
+    "args": [
+     {
+      "fn": "multiply",
+      "args": [
+       {
+        "fn": "round",
+        "args": [
+         {
+          "fn": "sum",
+          "args": [
+           {
+            "map": "/lines",
+            "expr": {
+             "fn": "multiply",
+             "args": [
+              {
+               "src": "quantity"
+              },
+              {
+               "src": "price"
+              }
+             ]
+            }
+           }
+          ]
+         },
+         2
+        ]
+       },
+       {
+        "fn": "divide",
+        "args": [
+         {
+          "src": "/vatRate"
+         },
+         100
+        ]
+       }
+      ]
+     },
+     2
+    ]
+   }
+  },
+  {
+   "id": "tax-total-currency",
+   "target": "TaxTotal/TaxAmount/@currencyID",
+   "expr": {
+    "src": "/currency"
+   }
+  },
+  {
+   "id": "tax-base",
+   "target": "TaxTotal/TaxSubtotal/TaxableAmount/#text",
+   "expr": {
+    "fn": "round",
+    "args": [
+     {
+      "fn": "sum",
+      "args": [
+       {
+        "map": "/lines",
+        "expr": {
+         "fn": "multiply",
+         "args": [
+          {
+           "src": "quantity"
+          },
+          {
+           "src": "price"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     2
+    ]
+   }
+  },
+  {
+   "id": "tax-base-currency",
+   "target": "TaxTotal/TaxSubtotal/TaxableAmount/@currencyID",
+   "expr": {
+    "src": "/currency"
+   }
+  },
+  {
+   "id": "tax-amount",
+   "target": "TaxTotal/TaxSubtotal/TaxAmount/#text",
+   "expr": {
+    "fn": "round",
+    "args": [
+     {
+      "fn": "multiply",
+      "args": [
+       {
+        "fn": "round",
+        "args": [
+         {
+          "fn": "sum",
+          "args": [
+           {
+            "map": "/lines",
+            "expr": {
+             "fn": "multiply",
+             "args": [
+              {
+               "src": "quantity"
+              },
+              {
+               "src": "price"
+              }
+             ]
+            }
+           }
+          ]
+         },
+         2
+        ]
+       },
+       {
+        "fn": "divide",
+        "args": [
+         {
+          "src": "/vatRate"
+         },
+         100
+        ]
+       }
+      ]
+     },
+     2
+    ]
+   }
+  },
+  {
+   "id": "tax-amount-currency",
+   "target": "TaxTotal/TaxSubtotal/TaxAmount/@currencyID",
+   "expr": {
+    "src": "/currency"
+   }
+  },
+  {
+   "id": "tax-category",
+   "target": "TaxTotal/TaxSubtotal/TaxCategory/ID",
+   "expr": "S"
+  },
+  {
+   "id": "tax-rate",
+   "target": "TaxTotal/TaxSubtotal/TaxCategory/Percent",
+   "expr": {
+    "src": "vatRate"
+   }
+  },
+  {
+   "id": "tax-scheme",
+   "target": "TaxTotal/TaxSubtotal/TaxCategory/TaxScheme",
+   "when": "1"
+  },
+  {
+   "id": "tax-scheme-id",
+   "target": "TaxTotal/TaxSubtotal/TaxCategory/TaxScheme/ID",
+   "expr": "VAT"
+  },
+  {
+   "id": "total-net",
+   "target": "LegalMonetaryTotal/LineExtensionAmount/#text",
+   "expr": {
+    "fn": "round",
+    "args": [
+     {
+      "fn": "sum",
+      "args": [
+       {
+        "map": "/lines",
+        "expr": {
+         "fn": "multiply",
+         "args": [
+          {
+           "src": "quantity"
+          },
+          {
+           "src": "price"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     2
+    ]
+   }
+  },
+  {
+   "id": "total-net-currency",
+   "target": "LegalMonetaryTotal/LineExtensionAmount/@currencyID",
+   "expr": {
+    "src": "/currency"
+   }
+  },
+  {
+   "id": "total-tax-exclusive",
+   "target": "LegalMonetaryTotal/TaxExclusiveAmount/#text",
+   "expr": {
+    "fn": "round",
+    "args": [
+     {
+      "fn": "sum",
+      "args": [
+       {
+        "map": "/lines",
+        "expr": {
+         "fn": "multiply",
+         "args": [
+          {
+           "src": "quantity"
+          },
+          {
+           "src": "price"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     2
+    ]
+   }
+  },
+  {
+   "id": "total-tax-exclusive-currency",
+   "target": "LegalMonetaryTotal/TaxExclusiveAmount/@currencyID",
+   "expr": {
+    "src": "/currency"
+   }
+  },
+  {
+   "id": "total-tax-inclusive",
+   "target": "LegalMonetaryTotal/TaxInclusiveAmount/#text",
+   "expr": {
+    "fn": "round",
+    "args": [
+     {
+      "fn": "add",
+      "args": [
+       {
+        "fn": "round",
+        "args": [
+         {
+          "fn": "sum",
+          "args": [
+           {
+            "map": "/lines",
+            "expr": {
+             "fn": "multiply",
+             "args": [
+              {
+               "src": "quantity"
+              },
+              {
+               "src": "price"
+              }
+             ]
+            }
+           }
+          ]
+         },
+         2
+        ]
+       },
+       {
+        "fn": "round",
+        "args": [
+         {
+          "fn": "multiply",
+          "args": [
+           {
+            "fn": "round",
+            "args": [
+             {
+              "fn": "sum",
+              "args": [
+               {
+                "map": "/lines",
+                "expr": {
+                 "fn": "multiply",
+                 "args": [
+                  {
+                   "src": "quantity"
+                  },
+                  {
+                   "src": "price"
+                  }
+                 ]
+                }
+               }
+              ]
+             },
+             2
+            ]
+           },
+           {
+            "fn": "divide",
+            "args": [
+             {
+              "src": "/vatRate"
+             },
+             100
+            ]
+           }
+          ]
+         },
+         2
+        ]
+       }
+      ]
+     },
+     2
+    ]
+   }
+  },
+  {
+   "id": "total-tax-inclusive-currency",
+   "target": "LegalMonetaryTotal/TaxInclusiveAmount/@currencyID",
+   "expr": {
+    "src": "/currency"
+   }
+  },
+  {
+   "id": "total-payable",
+   "target": "LegalMonetaryTotal/PayableAmount/#text",
+   "expr": {
+    "fn": "round",
+    "args": [
+     {
+      "fn": "add",
+      "args": [
+       {
+        "fn": "round",
+        "args": [
+         {
+          "fn": "sum",
+          "args": [
+           {
+            "map": "/lines",
+            "expr": {
+             "fn": "multiply",
+             "args": [
+              {
+               "src": "quantity"
+              },
+              {
+               "src": "price"
+              }
+             ]
+            }
+           }
+          ]
+         },
+         2
+        ]
+       },
+       {
+        "fn": "round",
+        "args": [
+         {
+          "fn": "multiply",
+          "args": [
+           {
+            "fn": "round",
+            "args": [
+             {
+              "fn": "sum",
+              "args": [
+               {
+                "map": "/lines",
+                "expr": {
+                 "fn": "multiply",
+                 "args": [
+                  {
+                   "src": "quantity"
+                  },
+                  {
+                   "src": "price"
+                  }
+                 ]
+                }
+               }
+              ]
+             },
+             2
+            ]
+           },
+           {
+            "fn": "divide",
+            "args": [
+             {
+              "src": "/vatRate"
+             },
+             100
+            ]
+           }
+          ]
+         },
+         2
+        ]
+       }
+      ]
+     },
+     2
+    ]
+   }
+  },
+  {
+   "id": "total-payable-currency",
+   "target": "LegalMonetaryTotal/PayableAmount/@currencyID",
+   "expr": {
+    "src": "/currency"
+   }
+  },
+  {
+   "id": "lines",
+   "target": "InvoiceLine",
+   "forEach": "lines"
+  },
+  {
+   "id": "line-id",
+   "target": "InvoiceLine/ID",
+   "expr": {
+    "src": "number"
+   }
+  },
+  {
+   "id": "line-qty",
+   "target": "InvoiceLine/InvoicedQuantity/#text",
+   "expr": {
+    "src": "quantity"
+   }
+  },
+  {
+   "id": "line-unit",
+   "target": "InvoiceLine/InvoicedQuantity/@unitCode",
+   "expr": {
+    "src": "unit"
+   }
+  },
+  {
+   "id": "line-amount",
+   "target": "InvoiceLine/LineExtensionAmount/#text",
+   "expr": {
+    "fn": "round",
+    "args": [
+     {
+      "fn": "multiply",
+      "args": [
+       {
+        "src": "quantity"
+       },
+       {
+        "src": "price"
+       }
+      ]
+     },
+     2
+    ]
+   }
+  },
+  {
+   "id": "line-amount-currency",
+   "target": "InvoiceLine/LineExtensionAmount/@currencyID",
+   "expr": {
+    "src": "/currency"
+   }
+  },
+  {
+   "id": "line-name",
+   "target": "InvoiceLine/Item/Name",
+   "expr": {
+    "src": "description"
+   }
+  },
+  {
+   "id": "line-tax-category",
+   "target": "InvoiceLine/Item/ClassifiedTaxCategory/ID",
+   "expr": "S"
+  },
+  {
+   "id": "line-tax-rate",
+   "target": "InvoiceLine/Item/ClassifiedTaxCategory/Percent",
+   "expr": {
+    "src": "/vatRate"
+   }
+  },
+  {
+   "id": "line-tax-scheme",
+   "target": "InvoiceLine/Item/ClassifiedTaxCategory/TaxScheme",
+   "when": "1"
+  },
+  {
+   "id": "line-tax-scheme-id",
+   "target": "InvoiceLine/Item/ClassifiedTaxCategory/TaxScheme/ID",
+   "expr": "VAT"
+  },
+  {
+   "id": "line-price",
+   "target": "InvoiceLine/Price/PriceAmount/#text",
+   "expr": {
+    "src": "price"
+   }
+  },
+  {
+   "id": "line-price-currency",
+   "target": "InvoiceLine/Price/PriceAmount/@currencyID",
+   "expr": {
+    "src": "/currency"
+   }
+  }
+ ]
+}

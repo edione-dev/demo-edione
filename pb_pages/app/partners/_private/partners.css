@@ -1,0 +1,114 @@
+/* /app (the Partners page): only what SAP's components don't do. The layout and the object header come from
+   fcl.css, the colours from app.css, the components from fiori-head.ejs. */
+
+/* Column 1: title + Create, the search, the list */
+.p-listbar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.p-listbar h2 { margin: 0; }
+.p-listbar .p-create { margin-left: auto; text-decoration: none; }
+.p-listbar .p-create.is-selected { background: var(--sapButton_Selected_Background, var(--accent-soft)); }
+.p-filters { display: flex; gap: 8px; margin-bottom: 8px; }
+.p-filters .p-search { flex: 1; min-width: 0; }
+.p-list { border-radius: var(--sapElement_BorderCornerRadius, 12px); overflow: hidden; }
+.p-list .fd-list__link { text-decoration: none; }
+.p-list .p-inactive .fd-object-identifier__title { color: var(--sapContent_LabelColor, var(--muted)); }
+.p-list .fd-object-number { white-space: nowrap; }
+.p-list .fd-object-number__text, .p-list .fd-object-number__unit { display: inline; }
+.p-list .fd-object-number__unit { margin-left: .25rem; }
+.p-empty { margin: 16px 0; }
+
+/* Column 2: the partner */
+.p-contact { display: flex; flex-direction: column; }
+.p-flows { width: 100%; }
+.p-flows a { text-decoration: none; }
+.p-note { color: var(--danger); margin: 12px 0 0; }
+.p-gone { padding-top: 16px; }
+
+/* The message box: SAP's block layer behind it (the page is dimmed and can't be clicked) */
+.p-box.fd-message-box--active { background: var(--sapBlockLayer_Background, #000); background: color-mix(in srgb, var(--sapBlockLayer_Background, #000) 60%, transparent); z-index: 60; }
+
+/* The form: SAP form items in a grid, the floating footer at the bottom of the column */
+.p-form { padding-bottom: 72px; }
+.p-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 8px 24px; }
+.p-field .fd-form-label { display: block; margin-bottom: 4px; }
+.p-field .fd-input { width: 100%; }
+.p-field-error { color: var(--sapNegativeTextColor, var(--danger)); font-size: var(--sapFontSmallSize, 12px); margin-top: 4px; }
+.p-footer { position: sticky; bottom: 8px; margin: 24px 0 0; z-index: 2; }
+
+/* The partner's tabs (SAP Icon Tab Bar, text only) and their panels */
+.p-tabs { margin: 12px -16px 0; }
+.p-tabs .fd-icon-tab-bar__header { padding-inline: 16px; }
+.p-panel { padding-top: 16px; }
+
+/* Overview: the picture (click = larger), then the facts as SAP shows them (label: value) */
+.p-picture { margin: 0 0 16px; }
+.p-picture-btn { position: relative; display: block; padding: 0; border: 1px solid var(--border); border-radius: 8px; background: #fff; cursor: zoom-in; max-width: 100%; overflow: hidden; }
+.p-picture-btn img { display: block; max-width: 100%; max-height: 320px; object-fit: contain; }
+.p-zoom-icon { position: absolute; right: 6px; bottom: 6px; color: var(--sapLinkColor, var(--accent)); font-size: 1rem; background: var(--surface); border-radius: 50%; padding: 4px; line-height: 1; }
+.p-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 16px; margin: 0; align-items: baseline; }
+.p-facts dt { color: var(--sapContent_LabelColor, var(--muted)); text-align: right; }
+.p-facts dd { margin: 0; overflow-wrap: anywhere; }
+.p-notes { white-space: pre-wrap; }
+.p-who { display: inline-flex; align-items: center; gap: 6px; }
+.p-who .p-who-show { min-height: 0; padding: 0 4px; }
+
+/* the picture, large */
+dialog.p-lightbox { padding: 0; border: 0; border-radius: 12px; background: #fff; max-width: 95vw; max-height: 92vh; overflow: auto; }
+dialog.p-lightbox::backdrop { background: rgb(0 0 0 / .6); }
+dialog.p-lightbox img { display: block; max-width: 95vw; max-height: 92vh; }
+.p-lightbox-close { position: absolute; top: 6px; right: 6px; margin: 0; background: var(--surface); }
+
+/* The form: notes and picture */
+.p-notes-input { width: 100%; min-height: 8rem; resize: vertical; font: inherit; }
+.p-hint { margin: 0 0 8px; }
+.p-picture-edit { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.p-picture-edit img { max-width: 240px; max-height: 160px; border: 1px solid var(--border); border-radius: 8px; background: #fff; object-fit: contain; }
+.p-picture-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.p-picture-actions label.fd-button { cursor: pointer; }
+.p-file { position: absolute; width: 1px; height: 1px; opacity: 0; }
+label.fd-button:has(+ .p-file:focus-visible) { outline: 2px solid var(--sapContent_FocusColor, var(--accent)); }
+.p-remove { display: inline-flex; gap: 6px; align-items: center; }
+@media (max-width: 600px) { .p-facts { grid-template-columns: minmax(0, 1fr); } .p-facts dt { text-align: left; } }
+
+/* Column 2, Flows tab: a row opens the flow in column 3 */
+.p-flow-row[data-href] { cursor: pointer; }
+.p-flow-row[data-href]:hover .fd-table__cell { background: var(--sapList_Hover_Background, var(--surface-2)); }
+
+/* Column 1 while column 2 is a form: locked (inert in col-partners.ejs), and it looks so */
+.fcl-begin.is-locked { opacity: .55; }
+
+/* Column 2: the header and the tab bar stay at the top together (one sticky block); only the tab's content scrolls */
+.p-top {
+  position: sticky; top: 0; z-index: 2; margin: 0 -16px;
+  background: var(--sapObjectHeader_Background, var(--surface)); box-shadow: var(--sapContent_HeaderShadow, 0 2px 4px rgb(0 0 0 / .15));
+}
+.p-top .obj-header { position: static; margin: 0; box-shadow: none; }
+.p-top .p-tabs { margin: 0; }
+.p-top .p-note { margin: 0; padding: 0 16px 8px; }
+
+/* Column 3: one flow (col-flow.ejs; from the old Flows page). The boxes go side by side when the column is wide. */
+.fcl-end { container-type: inline-size; }
+.fw-small { font-size: var(--sapFontSmallSize, 12px); }
+.fw-mpf { --fdMicro_Process_Flow_Item_Width: 7.5rem; --fdMicro_Process_Flow_Connector_Width: 1.5rem; margin: 4px 0 16px; }
+.fw-mpf .fd-micro-process-flow__item { width: var(--fdMicro_Process_Flow_Item_Width); flex: none; }
+.fw-mpf-label { position: absolute; top: calc(100% + 4px); left: 0; display: flex; flex-direction: column; font-size: var(--sapFontSmallSize, 12px); line-height: 1.3; max-width: calc(var(--fdMicro_Process_Flow_Item_Width) - .5rem); }
+.fw-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.fw-wide { grid-column: 1 / -1; }
+.fw-box { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 10px 12px; min-width: 0; }
+.fw-box h3 { margin: 0 0 8px; font-size: 14px; }
+.fw-box h3 .muted { font-weight: 400; font-size: 12px; }
+.fw-lines { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; }
+.fw-lines dt { color: var(--muted); }
+.fw-lines dd { margin: 0; overflow-wrap: anywhere; }
+.fw-test { margin-bottom: 6px; }
+.fw-busy { display: flex; align-items: center; gap: 0.75rem; } /* the busy indicator while the tests run */
+.fw-test code { overflow-wrap: anywhere; }
+@container (min-width: 44rem) { .fw-grid { grid-template-columns: 1fr 1fr; } }
+.fw-mpf .fd-micro-process-flow__overflow-container { overflow-x: auto; overflow-y: visible; padding-bottom: 2.75rem; }
+.fw-scroll { overflow-x: auto; }
+.fw .obj-section > h3, .fw-box h3 { color: var(--text); }
+.fw-how { margin-top: 12px; }
+/* the open flow's row in column 2 */
+.p-flow-row.is-selected .fd-table__cell { background: var(--sapList_SelectionBackgroundColor, var(--accent-soft)); }
+.fw-table td:nth-child(-n+4), .fw-table th { white-space: nowrap; }
+/* "Send a test" for guests of the public demo */
+.fw-try { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 14rem; overflow: auto; }

@@ -1,0 +1,62 @@
+/* /app/mappings/ (the Mappings page, once "v1"): only what SAP's components don't do. The layout and the
+   object header come from fcl.css, the colours from app.css, the editor from ../_private/converter.css. */
+
+/* converter.css sets 13px for the editor's page: the rest of this page keeps the app's size */
+body.v1 { font-size: var(--sapFontSize, 14px); }
+.v1 .top h1 { font-size: 16px; }
+
+/* Column 1: title + Create, the search, the list */
+.v1-listbar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.v1-listbar h2 { margin: 0; }
+.v1-create { margin-left: auto; text-decoration: none; }
+.v1-create.is-selected { background: var(--sapButton_Selected_Background, var(--accent-soft)); }
+.v1-search { width: 100%; margin-bottom: 8px; }
+.v1-list { border-radius: var(--sapElement_BorderCornerRadius, 12px); overflow: hidden; }
+.v1-list .fd-list__link { text-decoration: none; }
+.v1-list .fd-object-number { white-space: nowrap; }
+.v1-list .fd-object-number__text, .v1-list .fd-object-number__unit { display: inline; }
+.v1-list .fd-object-number__unit { margin-left: .25rem; }
+.v1-empty, .v1-gone { margin: 16px; }
+
+/* Column 2: the header and the tab bar stay at the top together (as on the Partners page) */
+.v1-top {
+  position: sticky; top: 0; z-index: 5; margin: 0 -16px;
+  background: var(--sapObjectHeader_Background, var(--surface)); box-shadow: var(--sapContent_HeaderShadow, 0 2px 4px rgb(0 0 0 / .15));
+}
+.v1-top .obj-header { position: static; margin: 0; box-shadow: none; }
+.v1-tabs .fd-icon-tab-bar__header { padding-inline: 16px; }
+.v1-panel { padding-top: 16px; }
+
+/* Description */
+.v1-desc-text { white-space: pre-wrap; margin: 0 0 4px; }
+.v1-desc-view .fd-button { margin-left: -8px; }
+.v1-desc-form .fd-textarea { width: 100%; font: inherit; }
+.v1-desc-actions { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.v1-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0; align-items: baseline; }
+.v1-facts dt { color: var(--sapContent_LabelColor, var(--muted)); text-align: right; min-width: 8rem; }
+.v1-facts dd { margin: 0; overflow-wrap: anywhere; }
+.obj-section > h3 { display: flex; align-items: center; gap: 8px; }
+.v1-scroll { overflow-x: auto; }
+.v1-table td:nth-child(-n+4), .v1-table th { white-space: nowrap; }
+
+/* Mapping tab: the editor fills the column under the header (no page scroll; the trees scroll by themselves) */
+.fcl-mid.v1-editing { display: flex; flex-direction: column; overflow: hidden; }
+.v1-editing .v1-page { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: 0; }
+.v1-editing .v1-top { position: static; }
+.v1-editor { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 0 -16px; padding-top: 0; }
+.v1-editor[hidden] { display: none; }
+.v1-editor .panes { flex: 1; }
+/* the editor's own "Mapping" dropdown: here column 1 chooses the mapping */
+.v1 .mapbar label:has(#map-list) { display: none; }
+
+/* An empty tree: the SAP Illustrated Message over the pane (v1.js shows and hides it) */
+.v1 .pane { position: relative; }
+.v1-illus { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; overflow: auto;
+  background: var(--sapGroup_ContentBackground, var(--surface)); border-radius: inherit; }
+.v1-illus .fd-illustrated-message { margin: auto; text-align: center; }
+.v1-illus .fd-illustrated-message__actions { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.v1-illus-samples { font-size: var(--sapFontSmallSize, 12px); margin: 12px 0 0; }
+/* on the Mapping tab the header folds (SAP's collapsed Dynamic Page header): only the title and the tabs, more room
+   for the trees */
+.v1-editing .fd-dynamic-page__collapsible-header-container, .v1-editing .fd-dynamic-page__subtitle { display: none; }
+.v1-editing .obj-header { padding-bottom: 4px; }

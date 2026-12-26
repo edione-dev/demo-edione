@@ -1,0 +1,55 @@
+<%#
+  Column 1 of the Partners page (../index.ejs): the partners, an SAP Object List with search.
+  enabled: this is the active column (Create works); locked: column 2 is a form, so the whole column is locked
+  (search, filter, list), so that nothing typed there is lost.
+%>
+<% const { p, link, linkBtn, partnerStatus } = ui %>
+    <div class="fd-flexible-column-layout__column fcl-begin<%= locked ? ' is-locked' : '' %>" id="col-list"<%- locked ? ' inert' : '' %>>
+      <div class="list-head"><%# stays at the top while the list scrolls (fcl.css) %>
+      <div class="p-listbar">
+        <h2 class="fd-title fd-title--h5">Partners <span class="muted">(<%= data.partners.length %>)</span></h2>
+        <%- linkBtn(enabled, '/app/partners/?mode=new', 'p-create' + (data.mode === 'new' ? ' is-selected' : ''), '<i class="sap-icon--add" role="presentation"></i><span class="fd-button__text">Create</span>', ' title="Make a new partner"') %>
+      </div>
+      <div class="p-filters">
+        <input class="fd-input p-search" type="search" id="p-search" placeholder="Search: name, code, EDI ID, AS2 ID" aria-label="Search the partners" autocomplete="off">
+      </div>
+      </div>
+
+      <% if (!data.partners.length) { %>
+        <p class="muted p-empty">No partners yet. <a href="/app/partners/?mode=new">Create the first one.</a></p>
+      <% } else { %>
+        <ul class="fd-list fd-object-list fd-list--navigation-object fd-list--navigation p-list" id="p-list" role="list" aria-label="Partners">
+          <% for (const x of data.partners) { %>
+            <li role="listitem" class="fd-list__item fd-object-list__item fd-list__item--link<%= p && p.id === x.id ? ' is-selected' : '' %><%= x.active ? '' : ' p-inactive' %>"
+                data-search="<%= [x.name, x.code, x.ediId, x.as2Id].join(' ').toLowerCase() %>">
+              <a class="fd-list__link" href="<%= link(x.id) %>"<%- p && p.id === x.id ? ' aria-current="page"' : '' %>>
+                <div class="fd-object-list__container">
+                  <div class="fd-object-list__header">
+                    <div class="fd-object-list__header-left">
+                      <div class="fd-object-identifier fd-object-list__object-identifier">
+                        <p class="fd-object-identifier__title"><%= x.name %></p>
+                      </div>
+                    </div>
+                    <div class="fd-object-list__header-right">
+                      <span class="fd-object-number fd-object-list__object-number">
+                        <span class="fd-object-number__text"><%= x.flows.length %></span>
+                        <span class="fd-object-number__unit"><%= x.flows.length === 1 ? 'flow' : 'flows' %></span>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="fd-object-list__content">
+                    <div class="fd-object-list__row">
+                      <div class="fd-object-list__row-left">
+                        <div class="fd-object-list__object-attribute"><%= x.code %></div>
+                      </div>
+                      <div class="fd-object-list__row-right"><%- partnerStatus(x) %></div>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </li>
+          <% } %>
+        </ul>
+        <p class="muted p-empty" id="p-nomatch" hidden>No partner matches the search.</p>
+      <% } %>
+    </div>

@@ -1,0 +1,22 @@
+{
+  "name": "Sample: order.edi to order.xml",
+  "description": "EDIFACT as the source: samples/order.edi (what the ORDERS sample writes) back to order.xml. Filters pick by qualifier: SG2[NAD.3035=BY] is the buyer, QTY[C186.6063=21] the ordered quantity.",
+  "note": "Inbound EDIFACT: the sample ORDERS read back into order.xsd, qualifiers chosen by path filters (SG2[NAD.3035=BY])",
+  "sourceMessage": "ORDERS_D96A",
+  "destName": "order.xsd",
+  "destRoot": "Order",
+  "rules": [
+    {"id": "n", "target": "Number", "expr": {"src": "BGM.1004"}},
+    {"id": "d", "target": "Date", "expr": {"fn": "formatDate", "args": [{"src": "DTM[C507.2005=137].C507.2380"}, "yyyyMMdd", "yyyy-MM-dd"]}},
+    {"id": "c", "target": "Currency", "expr": {"src": "SG7[CUX.C504.6347=2].CUX.C504.6345"}},
+    {"id": "b", "target": "Buyer", "expr": {"src": "SG2[NAD.3035=BY].NAD.C082.3039"}},
+    {"id": "s", "target": "Supplier", "expr": {"src": "SG2[NAD.3035=SU].NAD.C082.3039"}},
+    {"id": "dp", "target": "Delivery", "expr": {"src": "SG2[NAD.3035=DP].NAD.C082.3039"}},
+    {"id": "line", "target": "Lines/Line", "forEach": "SG25"},
+    {"id": "nr", "target": "Lines/Line/@number", "expr": {"src": "LIN.1082"}},
+    {"id": "item", "target": "Lines/Line/Item", "expr": {"src": "LIN.C212.7140"}},
+    {"id": "unit", "target": "Lines/Line/Quantity/@unit", "expr": {"src": "QTY[C186.6063=21].C186.6411"}},
+    {"id": "qty", "target": "Lines/Line/Quantity/#text", "expr": {"src": "QTY[C186.6063=21].C186.6060"}},
+    {"id": "price", "target": "Lines/Line/Price", "expr": {"src": "SG28[PRI.C509.5125=AAA].PRI.C509.5118"}}
+  ]
+}

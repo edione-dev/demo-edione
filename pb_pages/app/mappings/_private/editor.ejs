@@ -1,0 +1,226 @@
+<%#
+  The mapping editor (on /app/mappings/): the mapping bar, the two trees with the links
+  between them, and the bottom panel (Rule | Simulate). The scripts (converter.js and the others) are written by the
+  page itself, after this markup.
+  illustrated: the page shows an SAP Illustrated Message on each empty tree (source and destination alike:
+  upload a schema, or choose one from the structures catalog), and the trees take a third of the width each
+  (_private/v1.js shows and hides them).
+  Both sides have "Catalog…" (the dialog at the end, converter.js pickFromCatalog): the source any uploaded XSD /
+  JSON Schema; the destination a schema too (the mapping then writes XML or JSON: desttree.js) or any EDIFACT
+  message of any directory (steps 3 and 4 of the catalog plan).
+%>
+  <!-- The mapping: open, versions (one active), edit lock, name, comment, save (a new version), undo -->
+  <div class="fd-toolbar fd-toolbar--clear mapbar">
+    <label class="fd-form-label">Mapping
+      <select id="map-list"><option value="">— new mapping —</option></select>
+    </label>
+    <span class="versions-wrap">
+      <button type="button" class="fd-button fd-button--compact" id="map-versions" disabled title="All saved versions: open one, see which is active">Versions ▾</button>
+      <div id="versions-panel" class="versions-panel" hidden></div>
+    </span>
+    <span id="map-mode" class="map-mode"></span>
+    <button type="button" class="fd-button fd-button--compact" id="map-edit" hidden title="Lock the mapping for you and edit it (others see it read-only)">Edit</button>
+    <button type="button" class="fd-button fd-button--compact" id="map-stop" hidden title="Give the lock back">Stop editing</button>
+    <button type="button" class="fd-button fd-button--compact" id="map-activate" hidden title="Make this version the one in use">Activate</button>
+    <input class="fd-input fd-input--compact" id="map-name" placeholder="Name of the mapping" maxlength="100">
+    <input class="fd-input fd-input--compact" id="map-note" placeholder="Comment for this version (required)" maxlength="500">
+    <button type="button" class="fd-button fd-button--compact fd-button--emphasized" id="map-save">Save</button>
+    <button type="button" class="fd-button fd-button--compact" id="map-undo" title="Undo (Cmd/Ctrl+Z)" disabled>Undo</button>
+    <span id="map-status" class="muted" role="status"></span>
+    <span id="map-confirm" hidden></span>
+  </div>
+
+  <main class="panes" id="panes"<%- illustrated ? ' data-split="thirds" data-layout-key="conv.layout.v1"' : '' %>>
+    <!-- Left: the source, described by the XSD the user uploads. The file is read in the browser. -->
+    <section class="pane" id="source">
+      <div class="pane-head">
+        <h2 class="fd-title fd-title--h5">Source</h2>
+        <button type="button" class="fd-button fd-button--compact" id="xsd-upload" title="An XSD (XML orders) or a JSON Schema (JSON orders)">Upload schema…</button>
+        <button type="button" class="fd-button fd-button--compact" id="xsd-catalog" title="A schema from the structures catalog (uploaded before)">Catalog…</button>
+        <input type="file" id="xsd-file" accept=".xsd,.xml,.json,application/xml,text/xml,application/json,application/schema+json" hidden>
+        <span id="xsd-name" class="muted">No schema yet</span>
+        <select id="xsd-root" hidden title="The schema's global element to start from"></select>
+      </div>
+      <div id="xsd-messages"></div>
+      <div class="tools" id="source-tools" hidden>
+        <input type="search" class="fd-input fd-input--compact" placeholder="Search the tree" data-search>
+        <button type="button" class="fd-button fd-button--compact fd-button--transparent" data-expand>Expand all</button>
+        <button type="button" class="fd-button fd-button--compact fd-button--transparent" data-collapse>Collapse all</button>
+        <span class="muted" data-count></span>
+      </div>
+      <% if (illustrated) { %>
+        <div class="v1-illus" id="v1-illus-source" hidden>
+          <figure class="fd-illustrated-message fd-illustrated-message--spot">
+            <div class="fd-illustrated-message__container">
+              <%- include('illus-upload.ejs') %>
+            </div>
+            <figcaption class="fd-illustrated-message__figcaption">
+              <h3 class="fd-illustrated-message__title">No source schema yet</h3>
+              <p class="fd-illustrated-message__text">Upload an XSD or a JSON Schema, or choose a structure from the catalog. Its fields appear here as a tree.</p>
+            </figcaption>
+            <div class="fd-illustrated-message__actions">
+              <button type="button" class="fd-button fd-button--emphasized" id="v1-upload"><i class="sap-icon--upload" role="presentation"></i><span class="fd-button__text">Upload schema…</span></button>
+              <button type="button" class="fd-button" id="v1-catalog"><i class="sap-icon--list" role="presentation"></i><span class="fd-button__text">Choose from the catalog…</span></button>
+            </div>
+            <p class="muted v1-illus-samples">To try it: <a href="/app/mappings/api/sample?name=order.xsd" download>order.xsd</a> or
+              <a href="/app/mappings/api/sample?name=order.schema.json" download>order.schema.json</a></p>
+          </figure>
+        </div>
+      <% } %>
+      <div class="tree-wrap" id="source-tree">
+        <div class="empty">
+          <p>Upload the XSD of your XML order, or the JSON Schema of your JSON order, or open a saved mapping above. The tree of its fields appears here.</p>
+          <p class="muted">The file is read in your browser; Save stores it with the mapping. To try the page:
+            <a href="/app/mappings/api/sample?name=order.xsd" download>order.xsd</a>
+            (for <a href="/app/mappings/api/sample?name=order.xml" download>order.xml</a>), or
+            <a href="/app/mappings/api/sample?name=order.schema.json" download>order.schema.json</a>
+            (for <a href="/app/mappings/api/sample?name=order.json" download>order.json</a>).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Middle: the links, drawn between the rows of the two trees -->
+    <div class="links-col" aria-hidden="true"></div>
+    <svg id="links" class="links"></svg>
+    <div class="splitter" id="split-trees" role="separator" aria-orientation="vertical" title="Drag to resize · double-click to reset"></div>
+    <div class="splitter" id="split-dest" role="separator" aria-orientation="vertical" title="Drag to resize · double-click to reset"></div>
+
+    <!-- Right: the destination, an EDIFACT message of the structures catalog. -->
+    <section class="pane" id="dest">
+      <div class="pane-head">
+        <h2 class="fd-title fd-title--h5">Destination</h2>
+        <select id="dest-version" title="The EDIFACT message (Catalog… for any other)">
+          <option value="ORDERS_D96A">ORDERS D.96A</option>
+          <option value="ORDERS_D01B">ORDERS D.01B</option>
+        </select>
+        <button type="button" class="fd-button fd-button--compact" id="dest-upload" title="An XSD (the mapping writes XML) or a JSON Schema (it writes JSON)">Upload schema…</button>
+        <input type="file" id="dest-file" accept=".xsd,.xml,.json,application/xml,text/xml,application/json,application/schema+json" hidden>
+        <button type="button" class="fd-button fd-button--compact" id="dest-catalog" title="A schema, or any EDIFACT message of any directory, from the structures catalog">Catalog…</button>
+        <select id="dest-root" hidden title="The schema's global element the document starts with"></select>
+        <span id="dest-name" class="muted"></span>
+      </div>
+      <div class="tools" id="dest-tools">
+        <input type="search" class="fd-input fd-input--compact" placeholder="Search the tree" data-search>
+        <button type="button" class="fd-button fd-button--compact fd-button--transparent" data-expand>Expand all</button>
+        <button type="button" class="fd-button fd-button--compact fd-button--transparent" data-collapse>Collapse all</button>
+        <label class="check"><input type="checkbox" id="dest-mapped"> mapped</label>
+        <label class="check" title="Only the nodes the message must have: M, inside a mandatory parent or a part you map"><input type="checkbox" id="dest-mandatory"> mandatory</label>
+        <span class="muted" data-count></span>
+        <button type="button" id="dest-findings" class="fd-button fd-button--compact findings-count" hidden title="Arcs where the source doesn't fit the destination (design-time checks): click to go to the next one"></button>
+        <span id="dest-missing" title="Mandatory (M) nodes inside the parts you map that have no rule yet: marked with a red dot"></span>
+      </div>
+      <% if (illustrated) { %>
+        <div class="v1-illus" id="v1-illus-dest" hidden>
+          <figure class="fd-illustrated-message fd-illustrated-message--spot">
+            <div class="fd-illustrated-message__container">
+              <%- include('illus-upload.ejs') %>
+            </div>
+            <figcaption class="fd-illustrated-message__figcaption">
+              <h3 class="fd-illustrated-message__title">No destination schema yet</h3>
+              <p class="fd-illustrated-message__text">Upload an XSD or a JSON Schema, or choose a structure from the catalog. Its fields appear here as a tree.</p>
+            </figcaption>
+            <%# the same as the source's: an XSD makes the mapping write XML, a JSON Schema JSON, an EDIFACT message
+                (from the catalog) EDIFACT (step 4 of the catalog plan) %>
+            <div class="fd-illustrated-message__actions">
+              <button type="button" class="fd-button fd-button--emphasized" id="v1-dest-upload"><i class="sap-icon--upload" role="presentation"></i><span class="fd-button__text">Upload schema…</span></button>
+              <button type="button" class="fd-button" id="v1-dest-catalog"><i class="sap-icon--list" role="presentation"></i><span class="fd-button__text">Choose from the catalog…</span></button>
+            </div>
+            <p class="muted v1-illus-samples">To try it: <a href="/app/mappings/api/sample?name=order.xsd" download>order.xsd</a> or
+              <a href="/app/mappings/api/sample?name=order.schema.json" download>order.schema.json</a></p>
+          </figure>
+        </div>
+      <% } %>
+      <div class="tree-wrap" id="dest-tree"><div class="empty muted">Loading…</div></div>
+    </section>
+  </main>
+
+  <div class="hsplitter" id="split-details" role="separator" aria-orientation="horizontal" title="Drag to resize · double-click to reset"></div>
+
+  <!-- Bottom: the selected node and its rules, or the simulation -->
+  <section class="details" id="details">
+    <%# SAP Icon Tab Bar, text only: the rule of the selected node, or the simulation %>
+    <nav class="fd-icon-tab-bar fd-icon-tab-bar--compact dtabs" aria-label="Details">
+      <ul role="tablist" class="fd-icon-tab-bar__header">
+        <li role="presentation" class="fd-icon-tab-bar__item"><a role="tab" class="fd-icon-tab-bar__tab" tabindex="0" data-tab="rule" aria-selected="true"><span class="fd-icon-tab-bar__tag">Rule</span></a></li>
+        <li role="presentation" class="fd-icon-tab-bar__item"><a role="tab" class="fd-icon-tab-bar__tab" tabindex="0" data-tab="sim" aria-selected="false"><span class="fd-icon-tab-bar__tag">Simulate</span></a></li>
+      </ul>
+    </nav>
+    <div id="tab-sim" hidden>
+      <div class="sim-bar">
+        <button type="button" class="fd-button fd-button--compact" id="sim-sample" title="order.xml, or order.json when the source is a JSON Schema">Load sample</button>
+        <button type="button" class="fd-button fd-button--compact" id="sim-open">Open file…</button>
+        <input type="file" id="sim-file" accept=".xml,.json,application/xml,application/json,text/xml" hidden>
+        <label>Syntax <select id="sim-syntax"><option>UNOC</option><option>UNOA</option><option>UNOB</option></select></label>
+        <label class="check" title="ș → s, ä → a; UNOA also makes it upper case"><input type="checkbox" id="sim-translit" checked> transliterate</label>
+        <label class="check" title="UNA, UNB and UNZ with test values (sender/recipient TEST, reference 1, test flag)"><input type="checkbox" id="sim-env"> envelope (test values)</label>
+        <button type="button" class="fd-button fd-button--compact fd-button--emphasized" id="sim-run">Run</button>
+        <span id="sim-status" class="muted" role="status"></span>
+      </div>
+      <div class="sim-grid">
+        <textarea id="sim-input" class="fd-textarea mono" spellcheck="false" placeholder="Paste an XML order (as the source XSD describes it) or JSON, then Run. Nothing is saved."></textarea>
+        <div class="sim-out">
+          <nav class="fd-icon-tab-bar fd-icon-tab-bar--compact otabs" aria-label="Simulation output">
+            <ul role="tablist" class="fd-icon-tab-bar__header">
+              <li role="presentation" class="fd-icon-tab-bar__item"><a role="tab" class="fd-icon-tab-bar__tab" tabindex="0" data-out="edi" aria-selected="true"><span class="fd-icon-tab-bar__tag">EDIFACT</span></a></li>
+              <li role="presentation" class="fd-icon-tab-bar__item"><a role="tab" class="fd-icon-tab-bar__tab" tabindex="0" data-out="xml" aria-selected="false"><span class="fd-icon-tab-bar__tag">EDIFACT-XML</span></a></li>
+              <li role="presentation" class="fd-icon-tab-bar__item"><a role="tab" class="fd-icon-tab-bar__tab" tabindex="0" data-out="problems" aria-selected="false"><span class="fd-icon-tab-bar__tag">Problems</span></a></li>
+              <li role="presentation" class="fd-icon-tab-bar__item"><a role="tab" class="fd-icon-tab-bar__tab" tabindex="0" data-out="trace" aria-selected="false"><span class="fd-icon-tab-bar__tag">Trace</span></a></li>
+              <li role="presentation" class="fd-icon-tab-bar__item"><a role="tab" class="fd-icon-tab-bar__tab" tabindex="0" data-out="data" aria-selected="false"><span class="fd-icon-tab-bar__tag">Source object</span></a></li>
+            </ul>
+          </nav>
+          <div class="out" id="out-edi"></div>
+          <pre class="out mono" id="out-xml" hidden></pre>
+          <div class="out" id="out-problems" hidden></div>
+          <div class="out" id="out-trace" hidden></div>
+          <pre class="out mono" id="out-data" hidden></pre>
+        </div>
+      </div>
+    </div>
+    <div id="tab-rule">
+    <div class="details-empty muted" id="details-empty">
+      Drag a field from the source onto a destination data element (D) to link them. A repeating element (1..∞) on a
+      group or segment makes one instance per item (forEach); an element with children makes one instance (context).
+      Click a row or a line to see its rule here; Delete removes the selected rule.
+    </div>
+    <div id="details-body" hidden>
+      <div class="details-head">
+        <strong id="d-path" class="mono"></strong>
+        <span id="d-info" class="muted"></span>
+        <span class="spacer"></span>
+        <span id="d-const-box" hidden>
+          <input id="d-const" class="fd-input fd-input--compact" placeholder="Constant, e.g. 137" maxlength="350">
+          <button type="button" class="fd-button fd-button--compact" id="d-const-set">Set constant</button>
+        </span>
+        <button type="button" class="fd-button fd-button--compact" id="d-add">Add rule (JSON)</button>
+      </div>
+      <div id="d-rules"></div>
+    </div>
+    </div>
+  </section>
+
+  <%# The structures catalog, to choose one side's structure: an SAP Select Dialog (single choice). converter.js fills it. %>
+  <div class="fd-dialog" id="cat-dialog">
+    <div class="fd-dialog__content fd-dialog__content--m cat-content" role="dialog" aria-modal="true" aria-labelledby="cat-title">
+      <header class="fd-dialog__header fd-bar fd-bar--header-with-subheader">
+        <div class="fd-bar__left"><div class="fd-bar__element"><h2 class="fd-title fd-title--h5" id="cat-title">Choose from the catalog</h2></div></div>
+        <div class="fd-bar__right"><div class="fd-bar__element"><a class="fd-link" href="/app/mappings/structures/" target="_blank"><span class="fd-link__content">Structures page</span></a></div></div>
+      </header>
+      <section class="fd-dialog__subheader fd-bar fd-bar--subheader">
+        <div class="fd-bar__middle">
+          <input class="fd-input cat-search" type="search" id="cat-search" placeholder="Search" aria-label="Search the catalog">
+          <select class="cat-dir" id="cat-dir" aria-label="Directory" hidden></select>
+        </div>
+      </section>
+      <section class="fd-dialog__body fd-dialog__body--no-vertical-padding">
+        <ul class="fd-list fd-list--selection fd-list--no-border" id="cat-list" role="listbox" aria-labelledby="cat-title"></ul>
+        <p class="muted cat-empty" id="cat-empty" hidden>Nothing matches.</p>
+      </section>
+      <footer class="fd-dialog__footer fd-bar fd-bar--footer">
+        <div class="fd-bar__left"><div class="fd-bar__element"><span class="muted" id="cat-count"></span></div></div>
+        <div class="fd-bar__right">
+          <div class="fd-bar__element"><button type="button" class="fd-dialog__decisive-button fd-button fd-button--emphasized" id="cat-ok" disabled>Select</button></div>
+          <div class="fd-bar__element"><button type="button" class="fd-dialog__decisive-button fd-button fd-button--transparent" id="cat-cancel">Cancel</button></div>
+        </div>
+      </footer>
+    </div>
+  </div>

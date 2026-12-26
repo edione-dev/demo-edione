@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= data.mapping ? data.mapping.name + ' · ' : data.mode === 'new' ? 'New mapping · ' : '' %>Mappings</title>
+  <%- include('fiori-head.ejs') %>
+  <%- ctx.resolve('app.css', { mode: 'style' }) %>
+  <%- ctx.resolve('fcl.css', { mode: 'style' }) %>
+  <%- ctx.resolve('converter.css', { mode: 'style' }) %>
+  <%- ctx.resolve('v1.css', { mode: 'style' }) %>
+</head>
+<body class="v1">
+  <%- include('nav.ejs', { active: 'mappings', email: data.email }) %>
+  <%#
+    /app/mappings/: the Mappings page (data from ./index.ts; until 2026-12-06 on trial at /app/mappings/v1/). An SAP Flexible Column Layout:
+    column 1 the mappings, column 2 one mapping with the tabs Description | Where used | Mapping (the editor:
+    _private/editor.ejs), or a new mapping (only the editor). Browser side: _private/v1.js.
+  %>
+  <%
+    const m = data.mapping
+    const open = !!data.mode
+    const link = (id, tab) => '/app/mappings/?id=' + encodeURIComponent(id) + (tab ? '&tab=' + tab : '')
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+    const status = (state, text, icon) =>
+      `<span class="fd-object-status fd-object-status--${state}">` +
+      (icon ? `<i class="fd-object-status__icon sap-icon--${icon}" role="presentation"></i>` : '') +
+      `<span class="fd-object-status__text">${text}</span></span>`
+    // an email, hidden until "Show names" (screen sharing), as on the Partners page
+    const who = (email) => email ? `<span class="v1-who" hidden>${esc(email)}</span><span class="v1-who-mask muted">•••</span>` : '<span class="muted">–</span>'
+    // one side of a mapping (a catalog entry): its name, a link to it on the Structures page, its kind
+    const side = (x) => (x.href ? `<a class="fd-link" href="${esc(x.href)}"><span class="fd-link__content">${esc(x.name)}</span></a>` : esc(x.name)) +
+      (x.kind ? ` <span class="muted">(${esc(x.kind)})</span>` : '')
+  %>
+  <header class="top">
+    <h1>Mappings <span class="muted">source → destination: XML, JSON or EDIFACT</span></h1>
+  </header>
+
+  <main class="fd-flexible-column-layout fcl" id="fcl" data-layout="<%= !open ? 'one' : 'mid' %>" data-key="ams.fcl.mappings">
+    <script>
+      (() => { const f = document.getElementById("fcl"); if (f.dataset.layout === "mid" && localStorage.getItem(f.dataset.key) === "begin") f.dataset.layout = "begin" })()
+    </script>
+
+    <%# ---- Column 1: the mappings ---- %>
+    <div class="fd-flexible-column-layout__column fcl-begin" id="col-list">
+      <div class="list-head"><%# stays at the top while the list scrolls (fcl.css) %>
+      <div class="v1-listbar">
+        <h2 class="fd-title fd-title--h5">Mappings <span class="muted">(<%= data.mappings.length %>)</span></h2>
+        <a class="fd-button v1-create<%= data.mode === 'new' ? ' is-selected' : '' %>" href="/app/mappings/?mode=new" title="Make a new mapping"><i class="sap-icon--add" role="presentation"></i><span class="fd-button__text">Create</span></a>
+      </div>
+      <input class="fd-input v1-search" type="search" id="v1-search" placeholder="Search: name, description, schema, target" aria-label="Search the mappings" autocomplete="off">
+      </div>
+
+      <% if (!data.mappings.length) { %>
+        <p class="muted v1-empty">No mappings yet. <a href="/app/mappings/?mode=new">Create the first one.</a></p>
+      <% } else { %>
+        <ul class="fd-list fd-object-list fd-list--navigation-object fd-list--navigation v1-list" id="v1-list" role="list" aria-label="Mappings">
+          <% for (const x of data.mappings) { const on = m && m.id === x.id %>
+            <li role="listitem" class="fd-list__item fd-object-list__item fd-list__item--link<%= on ? ' is-selected' : '' %>"
+                data-search="<%= [x.name, x.description, x.sourceName, x.source.kind, x.source.name, x.dest.name].join(' ').toLowerCase() %>">
+              <a class="fd-list__link" href="<%= link(x.id) %>"<%- on ? ' aria-current="page"' : '' %>>
+                <div class="fd-object-list__container">
+                  <div class="fd-object-list__header">
+                    <div class="fd-object-list__header-left">
+                      <div class="fd-object-identifier fd-object-list__object-identifier"><p class="fd-object-identifier__title"><%= x.name %></p></div>
+                    </div>
+                    <div class="fd-object-list__header-right">
+                      <span class="fd-object-number fd-object-list__object-number"><span class="fd-object-number__text">v<%= x.activeVersion %></span><span class="fd-object-number__unit">active</span></span>
+                    </div>
+                  </div>
+                  <div class="fd-object-list__content">
+                    <div class="fd-object-list__row">
+                      <div class="fd-object-list__row-left"><div class="fd-object-list__object-attribute"><%= x.source.kind %> → <%= x.dest.name %></div></div>
+                      <div class="fd-object-list__row-right">
+                        <%- x.lock ? status('critical', 'Being edited', 'locked') : x.used.length ? status('positive', x.used.length === 1 ? '1 flow' : x.used.length + ' flows', 'process') : status('neutral', 'Not used') %>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </li>
+          <% } %>
+        </ul>
+        <p class="muted v1-empty" id="v1-nomatch" hidden>No mapping matches the search.</p>
+      <% } %>
+    </div>
+
+    <div class="fd-flexible-column-layout__separator fcl-sep">
+      <button type="button" class="fd-button fd-button--transparent fd-flexible-column-layout__button" id="fcl-toggle" aria-label="Make the list wider" title="Make the list wider">
+        <i class="sap-icon--slim-arrow-right" role="presentation"></i>
+      </button>
+    </div>
+
+    <%# ---- Column 2: one mapping, or a new one ---- %>
+    <div class="fd-flexible-column-layout__column fcl-mid<%= data.tab === 'mapping' ? ' v1-editing' : '' %>" id="col-mapping">
+      <% if (open) { %>
+        <article class="obj-page v1-page" aria-label="Mapping">
+          <div class="v1-top">
+            <header class="fd-dynamic-page__header obj-header">
+              <div class="fd-dynamic-page__title-area">
+                <div class="fd-dynamic-page__main-container">
+                  <div class="fd-dynamic-page__breadcrumb-title-container">
+                    <div class="fd-dynamic-page__title-container">
+                      <a class="fd-button fd-button--transparent only-narrow" href="/app/mappings/" title="Back to the list" aria-label="Back to the list"><i class="sap-icon--nav-back" role="presentation"></i></a>
+                      <h2 class="fd-title fd-dynamic-page__title"><%= m ? m.name : 'New mapping' %></h2>
+                      <div class="fd-dynamic-page__toolbar-container">
+                        <div role="toolbar" aria-label="Layout" class="fd-dynamic-page__toolbar fd-dynamic-page__toolbar--actions fd-toolbar fd-toolbar--clear fd-toolbar--transparent">
+                          <button type="button" class="fd-button fd-button--transparent only-wide" id="v1-full" title="Full screen" aria-label="Full screen"><i class="sap-icon--full-screen" role="presentation"></i></button>
+                          <a class="fd-button fd-button--transparent" href="/app/mappings/" id="v1-close" title="Close" aria-label="Close"><i class="sap-icon--decline" role="presentation"></i></a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="fd-dynamic-page__subtitle"><%= m ? (m.description.split('\n')[0] || 'No description yet') : 'Upload the source and destination schemas, then map.' %></div>
+              </div>
+              <% if (m) { %>
+                <div class="fd-dynamic-page__collapsible-header-container">
+                  <div class="fd-dynamic-page__collapsible-header" role="region" aria-label="Key facts">
+                    <div class="fd-facet-group">
+                      <div class="fd-facet fd-facet--key-value" role="group">
+                        <div class="fd-title fd-title--h6 obj-facet-label">Source</div>
+                        <span class="fd-text"><%= m.source.kind %> · <%= m.source.name %></span>
+                      </div>
+                      <div class="fd-facet fd-facet--key-value" role="group">
+                        <div class="fd-title fd-title--h6 obj-facet-label">Destination</div>
+                        <span class="fd-text"><%= m.dest.kind %> · <%= m.dest.name %></span>
+                      </div>
+                      <div class="fd-facet fd-facet--key-value" role="group">
+                        <div class="fd-title fd-title--h6 obj-facet-label">Version</div>
+                        <span class="fd-text">v<%= m.activeVersion %> active<%= m.version !== m.activeVersion ? ' · newest v' + m.version : '' %></span>
+                      </div>
+                      <div class="fd-facet fd-facet--key-value" role="group">
+                        <div class="fd-title fd-title--h6 obj-facet-label">Status</div>
+                        <%- m.lock ? status('critical', 'Being edited', 'locked') : status('positive', 'Free', 'unlocked') %>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              <% } %>
+            </header>
+
+            <% if (m) { %>
+              <%# SAP Icon Tab Bar (text only): Description | Where used | Mapping. v1.js switches without a reload and
+                  keeps the tab in the URL (&tab=used, &tab=mapping). %>
+              <div class="fd-icon-tab-bar v1-tabs">
+                <ul role="tablist" class="fd-icon-tab-bar__header">
+                  <% for (const [t, label] of [['description', 'Description'], ['used', 'Where used (' + m.used.length + ')'], ...(data.editor ? [['mapping', 'Mapping']] : [])]) { %>
+                    <li role="presentation" class="fd-icon-tab-bar__item">
+                      <a role="tab" class="fd-icon-tab-bar__tab" href="<%= link(m.id, t === 'description' ? '' : t) %>" id="v1-tab-<%= t %>" aria-controls="v1-panel-<%= t %>" aria-selected="<%= data.tab === t %>" data-v1tab="<%= t %>">
+                        <span class="fd-icon-tab-bar__tag"><%= label %></span>
+                      </a>
+                    </li>
+                  <% } %>
+                </ul>
+              </div>
+            <% } %>
+          </div>
+
+          <% if (m) { %>
+            <%# ---- Description: what it's for, its resources, who made it and when, its versions ---- %>
+            <section role="tabpanel" class="v1-panel" id="v1-panel-description" aria-labelledby="v1-tab-description"<%- data.tab === 'description' ? '' : ' hidden' %>>
+              <div class="v1-desc" id="v1-desc" data-id="<%= m.id %>">
+                <div class="v1-desc-view" id="v1-desc-view">
+                  <p class="v1-desc-text"><%- m.description ? esc(m.description) : '<span class="muted">No description yet: what does this mapping do, for whom?</span>' %></p>
+                  <button type="button" class="fd-button fd-button--transparent" id="v1-desc-edit"><i class="sap-icon--edit" role="presentation"></i><span class="fd-button__text">Edit description</span></button>
+                </div>
+                <form class="v1-desc-form" id="v1-desc-form" hidden>
+                  <textarea class="fd-textarea" id="v1-desc-input" maxlength="2000" rows="4" aria-label="Description"><%= m.description %></textarea>
+                  <div class="v1-desc-actions">
+                    <button type="submit" class="fd-button fd-button--emphasized">Save</button>
+                    <button type="button" class="fd-button fd-button--transparent" id="v1-desc-cancel">Cancel</button>
+                    <span class="muted" id="v1-desc-status" role="status"></span>
+                  </div>
+                </form>
+              </div>
+
+              <% if (!data.editor) { %>
+                <% if (data.rules && data.rules.length) { %>
+                  <section class="obj-section" aria-label="Rules">
+                    <h3>Rules <span class="muted">(<%= data.rules.length %>, version <%= m.activeVersion %>)</span></h3>
+                    <div class="v1-scroll">
+                      <table class="fd-table v1-table">
+                        <thead class="fd-table__header"><tr class="fd-table__row">
+                          <th class="fd-table__cell" scope="col"><%= m.dest.kind %> field</th><th class="fd-table__cell" scope="col">Filled with</th>
+                        </tr></thead>
+                        <tbody class="fd-table__body">
+                          <% for (const r of data.rules) { %>
+                            <tr class="fd-table__row"><td class="fd-table__cell"><code><%= r.target %></code></td><td class="fd-table__cell"><code><%= r.text %></code></td></tr>
+                          <% } %>
+                        </tbody>
+                      </table>
+                    </div>
+                  </section>
+                <% } %>
+                <p class="muted">The demo shows only the mapped fields. The editor with the whole EDIFACT structure needs data of UN/CEFACT, which we may not publish: run the app yourself to see it.</p>
+              <% } %>
+              <section class="obj-section" aria-label="Resources">
+                <h3>Resources</h3>
+                <dl class="v1-facts">
+                  <dt>Source</dt><dd><%- side(m.source) %><% if (m.sourceName && m.sourceName !== m.source.name) { %> <span class="muted">(file <%= m.sourceName %>)</span><% } %></dd>
+                  <dt>Root element</dt><dd><code><%= m.sourceRoot || '–' %></code></dd>
+                  <dt>Destination</dt><dd><%- side(m.dest) %></dd>
+                </dl>
+              </section>
+
+              <section class="obj-section" aria-label="History">
+                <h3>History <button type="button" class="fd-button fd-button--transparent fd-button--compact" id="v1-who-show" aria-expanded="false"><i class="sap-icon--show" role="presentation"></i><span class="fd-button__text">Show names</span></button></h3>
+                <dl class="v1-facts">
+                  <dt>Created</dt><dd><%= m.created %> UTC · <%- who(m.createdBy) %></dd>
+                  <dt>Last version</dt><dd><%= m.updated %> UTC · <%- who(m.updatedBy) %></dd>
+                </dl>
+              </section>
+
+              <section class="obj-section" aria-label="Versions">
+                <h3>Versions <span class="muted">(<%= m.versions.length %>; none is ever deleted)</span></h3>
+                <div class="v1-scroll">
+                  <table class="fd-table v1-table">
+                    <thead class="fd-table__header"><tr class="fd-table__row">
+                      <th class="fd-table__cell" scope="col">Version</th><th class="fd-table__cell" scope="col">Status</th>
+                      <th class="fd-table__cell" scope="col">Saved (UTC)</th><th class="fd-table__cell" scope="col">By</th>
+                      <th class="fd-table__cell" scope="col">Comment</th>
+                    </tr></thead>
+                    <tbody class="fd-table__body">
+                      <% for (const v of m.versions) { %>
+                        <tr class="fd-table__row">
+                          <td class="fd-table__cell">v<%= v.version %></td>
+                          <td class="fd-table__cell"><%- v.active ? status('positive', 'Active', 'sys-enter-2') : status('neutral', 'Inactive') %></td>
+                          <td class="fd-table__cell"><%= v.created %></td>
+                          <td class="fd-table__cell"><%- who(v.author) %></td>
+                          <td class="fd-table__cell"><%= v.note %></td>
+                        </tr>
+                      <% } %>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </section>
+
+            <%# ---- Where used: the flows that run this mapping (each pins a version) ---- %>
+            <section role="tabpanel" class="v1-panel" id="v1-panel-used" aria-labelledby="v1-tab-used"<%- data.tab === 'used' ? '' : ' hidden' %>>
+              <p class="muted">A flow runs a mapping with <code>.map(mapping("<%= m.name %>", { version: n }))</code>: the version is pinned in the flow, so a new active version changes no flow by itself.</p>
+              <% if (!m.used.length) { %>
+                <p class="muted">No flow uses it yet.</p>
+              <% } else { %>
+                <div class="v1-scroll">
+                  <table class="fd-table v1-table">
+                    <thead class="fd-table__header"><tr class="fd-table__row">
+                      <th class="fd-table__cell" scope="col">Flow</th><th class="fd-table__cell" scope="col">Partner</th>
+                      <th class="fd-table__cell" scope="col">Version</th><th class="fd-table__cell" scope="col">Environment</th>
+                    </tr></thead>
+                    <tbody class="fd-table__body">
+                      <% for (const f of m.used) { %>
+                        <tr class="fd-table__row">
+                          <td class="fd-table__cell"><% if (f.href) { %><a href="<%= f.href %>"><b><%= f.name %></b></a><% } else { %><b><%= f.name %></b><% } %> <span class="muted"><code><%= f.id %></code></span></td>
+                          <td class="fd-table__cell"><%= f.partner %></td>
+                          <td class="fd-table__cell"><%- f.version === m.activeVersion ? status('positive', 'v' + f.version + ' (active)') : status('critical', 'v' + f.version + ' (active: v' + m.activeVersion + ')', 'alert') %></td>
+                          <td class="fd-table__cell"><%- f.test ? status('critical', 'Test', 'lab') : status('positive', 'Production', 'factory') %></td>
+                        </tr>
+                      <% } %>
+                    </tbody>
+                  </table>
+                </div>
+              <% } %>
+            </section>
+          <% } %>
+
+          <%# ---- Mapping: the editor (the same as on /app/mappings/). Always in the page: its scripts start on load. ---- %>
+          <% if (data.editor) { %>
+          <section role="tabpanel" class="v1-panel v1-editor" id="v1-panel-mapping" aria-label="Mapping"<%- data.tab === 'mapping' ? '' : ' hidden' %> data-new="<%= data.mode === 'new' %>">
+            <%- include('editor.ejs', { illustrated: true }) %>
+          </section>
+          <% } %>
+        </article>
+      <% } else if (data.missing) { %>
+        <p class="muted v1-gone">This mapping doesn't exist (any more).</p>
+      <% } %>
+    </div>
+  </main>
+
+  <% if (open && data.editor) { %>
+    <%# the editor's scripts (../_private/), in this order %>
+    <%- ctx.resolve('jsonschema.js', { mode: 'script' }) %>
+    <%- ctx.resolve('xsd.js', { mode: 'script' }) %>
+    <%- ctx.resolve('tree.js', { mode: 'script' }) %>
+    <%- ctx.resolve('mapping.js', { mode: 'script' }) %>
+    <%- ctx.resolve('functions.js', { mode: 'script' }) %>
+    <%- ctx.resolve('engine.js', { mode: 'script' }) %>
+    <%- ctx.resolve('desttree.js', { mode: 'script' }) %>
+    <%- ctx.resolve('checks.js', { mode: 'script' }) %>
+    <%- ctx.resolve('edifact-read.js', { mode: 'script' }) %>
+    <%- ctx.resolve('source.js', { mode: 'script' }) %>
+    <%- ctx.resolve('pipeline.js', { mode: 'script' }) %>
+    <%- ctx.resolve('converter.js', { mode: 'script' }) %>
+    <%- ctx.resolve('simulate.js', { mode: 'script' }) %>
+    <%- ctx.resolve('layout.js', { mode: 'script' }) %>
+  <% } %>
+  <%- ctx.resolve('v1.js', { mode: 'script' }) %>
+</body>
+</html>

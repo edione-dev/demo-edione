@@ -1,0 +1,740 @@
+{
+ "structure": {
+  "message": "ORDERS",
+  "version": "D:96A",
+  "agency": "UN",
+  "tree": [
+   {
+    "type": "segment",
+    "tag": "UNH",
+    "children": [
+     {
+      "type": "element",
+      "id": "0062"
+     },
+     {
+      "type": "composite",
+      "id": "S009",
+      "children": [
+       {
+        "type": "element",
+        "id": "0065"
+       },
+       {
+        "type": "element",
+        "id": "0052"
+       },
+       {
+        "type": "element",
+        "id": "0054"
+       },
+       {
+        "type": "element",
+        "id": "0051"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "segment",
+    "tag": "BGM",
+    "children": [
+     {
+      "type": "composite",
+      "id": "C002",
+      "children": [
+       {
+        "type": "element",
+        "id": "1001"
+       },
+       {
+        "type": "element",
+        "id": "1131"
+       },
+       {
+        "type": "element",
+        "id": "3055"
+       },
+       {
+        "type": "element",
+        "id": "1000"
+       }
+      ]
+     },
+     {
+      "type": "element",
+      "id": "1004"
+     },
+     {
+      "type": "element",
+      "id": "1225"
+     },
+     {
+      "type": "element",
+      "id": "4343"
+     }
+    ]
+   },
+   {
+    "type": "group",
+    "id": "SG2",
+    "children": [
+     {
+      "type": "segment",
+      "tag": "NAD",
+      "children": [
+       {
+        "type": "element",
+        "id": "3035"
+       },
+       {
+        "type": "composite",
+        "id": "C082",
+        "children": [
+         {
+          "type": "element",
+          "id": "3039"
+         },
+         {
+          "type": "element",
+          "id": "1131"
+         },
+         {
+          "type": "element",
+          "id": "3055"
+         }
+        ]
+       },
+       {
+        "type": "composite",
+        "id": "C058",
+        "children": [
+         {
+          "type": "element",
+          "id": "3124"
+         },
+         {
+          "type": "element",
+          "id": "3124"
+         },
+         {
+          "type": "element",
+          "id": "3124"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "group",
+      "id": "SG5",
+      "children": [
+       {
+        "type": "segment",
+        "tag": "CTA",
+        "children": [
+         {
+          "type": "element",
+          "id": "3139"
+         },
+         {
+          "type": "composite",
+          "id": "C056",
+          "children": [
+           {
+            "type": "element",
+            "id": "3413"
+           },
+           {
+            "type": "element",
+            "id": "3412"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "segment",
+    "tag": "PIA",
+    "children": [
+     {
+      "type": "element",
+      "id": "4347"
+     },
+     {
+      "type": "composite",
+      "id": "C212",
+      "children": [
+       {
+        "type": "element",
+        "id": "7140"
+       },
+       {
+        "type": "element",
+        "id": "7143"
+       }
+      ]
+     },
+     {
+      "type": "composite",
+      "id": "C212",
+      "children": [
+       {
+        "type": "element",
+        "id": "7140"
+       },
+       {
+        "type": "element",
+        "id": "7143"
+       }
+      ]
+     },
+     {
+      "type": "element",
+      "id": "1131"
+     },
+     {
+      "type": "element",
+      "id": "7143"
+     },
+     {
+      "type": "element",
+      "id": "1131"
+     }
+    ]
+   },
+   {
+    "type": "element",
+    "id": "9999"
+   },
+   {
+    "type": "segment",
+    "tag": "UNS",
+    "children": [
+     {
+      "type": "element",
+      "id": "0081"
+     }
+    ]
+   },
+   {
+    "type": "segment",
+    "tag": "UNT",
+    "children": [
+     {
+      "type": "element",
+      "id": "0074"
+     },
+     {
+      "type": "element",
+      "id": "0062"
+     }
+    ]
+   }
+  ]
+ },
+ "cases": [
+  {
+   "name": "empty position",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM><C_C002><D_1001>220</D_1001></C_C002><D_1225>9</D_1225></S_BGM></M_ORDERS>"
+   },
+   "want": {
+    "edifact": "UNH+1+ORDERS:D:96A:UN'\nBGM+220++9'\nUNT+3+1'\n",
+    "segments": 3
+   }
+  },
+  {
+   "name": "any order of children",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM><D_1225>9</D_1225><D_1004>PO1</D_1004><C_C002><D_3055>9</D_3055></C_C002></S_BGM></M_ORDERS>"
+   },
+   "want": {
+    "edifact": "UNH+1+ORDERS:D:96A:UN'\nBGM+::9+PO1+9'\nUNT+3+1'\n",
+    "segments": 3
+   }
+  },
+  {
+   "name": "escapes",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM><D_1004>a+b:c'd?e</D_1004></S_BGM></M_ORDERS>"
+   },
+   "want": {
+    "edifact": "UNH+1+ORDERS:D:96A:UN'\nBGM++a?+b?:c?'d??e'\nUNT+3+1'\n",
+    "segments": 3
+   }
+  },
+  {
+   "name": "XML entities",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM><D_1004>&lt;A&amp;B&gt; &#65;</D_1004></S_BGM></M_ORDERS>"
+   },
+   "want": {
+    "edifact": "UNH+1+ORDERS:D:96A:UN'\nBGM++<A&B> A'\nUNT+3+1'\n",
+    "segments": 3
+   }
+  },
+  {
+   "name": "CDATA",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM><D_1004><![CDATA[A&B]]></D_1004></S_BGM></M_ORDERS>"
+   },
+   "want": {
+    "edifact": "UNH+1+ORDERS:D:96A:UN'\nBGM++A&B'\nUNT+3+1'\n",
+    "segments": 3
+   }
+  },
+  {
+   "name": "empty segment",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM/></M_ORDERS>"
+   },
+   "want": {
+    "edifact": "UNH+1+ORDERS:D:96A:UN'\nBGM'\nUNT+3+1'\n",
+    "segments": 3
+   }
+  },
+  {
+   "name": "empty message",
+   "input": {
+    "xml": "<M_ORDERS/>"
+   },
+   "want": {
+    "edifact": "UNH+1+ORDERS:D:96A:UN'\nUNT+2+1'\n",
+    "segments": 2
+   }
+  },
+  {
+   "name": "groups, nested",
+   "input": {
+    "xml": "<M_ORDERS><G_SG2><S_NAD><D_3035>BY</D_3035></S_NAD><G_SG5><S_CTA><D_3139>OC</D_3139></S_CTA></G_SG5></G_SG2><G_SG2><S_NAD><D_3035>SU</D_3035></S_NAD></G_SG2></M_ORDERS>"
+   },
+   "want": {
+    "edifact": "UNH+1+ORDERS:D:96A:UN'\nNAD+BY'\nCTA+OC'\nNAD+SU'\nUNT+5+1'\n",
+    "segments": 5
+   }
+  },
+  {
+   "name": "repeated element",
+   "input": {
+    "xml": "<M_ORDERS><G_SG2><S_NAD><C_C058><D_3124>one</D_3124><D_3124>two</D_3124></C_C058></S_NAD></G_SG2></M_ORDERS>"
+   },
+   "want": {
+    "edifact": "UNH+1+ORDERS:D:96A:UN'\nNAD+++one:two'\nUNT+3+1'\n",
+    "segments": 3
+   }
+  },
+  {
+   "name": "repeated composite, later repeats",
+   "input": {
+    "xml": "<M_ORDERS><S_PIA><C_C212><D_7140>1</D_7140></C_C212><C_C212><D_7143>EN</D_7143></C_C212><D_1131>x</D_1131><D_1131_2>y</D_1131_2></S_PIA></M_ORDERS>"
+   },
+   "want": {
+    "edifact": "UNH+1+ORDERS:D:96A:UN'\nPIA++1+:EN+x++y'\nUNT+3+1'\n",
+    "segments": 3
+   }
+  },
+  {
+   "name": "UNH in the XML, UNT counted",
+   "input": {
+    "xml": "<M_ORDERS><S_UNH><D_0062>REF9</D_0062><C_S009><D_0065>ORDERS</D_0065></C_S009></S_UNH><S_BGM><D_1004>1</D_1004></S_BGM><S_UNT><D_0074>99</D_0074></S_UNT></M_ORDERS>"
+   },
+   "want": {
+    "edifact": "UNH+REF9+ORDERS'\nBGM++1'\nUNT+3+REF9'\n",
+    "segments": 3
+   }
+  },
+  {
+   "name": "UNH without a reference",
+   "input": {
+    "xml": "<M_ORDERS><S_UNH/></M_ORDERS>"
+   },
+   "want": {
+    "edifact": "UNH'\nUNT+2+1'\n",
+    "segments": 2
+   }
+  },
+  {
+   "name": "UNH after another segment",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM/><S_UNH><D_0062>7</D_0062></S_UNH></M_ORDERS>"
+   },
+   "want": {
+    "edifact": "BGM'\nUNH+7'\nUNT+3+7'\n",
+    "segments": 3
+   }
+  },
+  {
+   "name": "messageRef",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM><D_1004>1</D_1004></S_BGM></M_ORDERS>",
+    "messageRef": "M'1"
+   },
+   "want": {
+    "edifact": "UNH+M?'1+ORDERS:D:96A:UN'\nBGM++1'\nUNT+3+M?'1'\n",
+    "segments": 3
+   }
+  },
+  {
+   "name": "empty messageRef",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM><D_1004>1</D_1004></S_BGM></M_ORDERS>",
+    "messageRef": ""
+   },
+   "want": {
+    "edifact": "UNH++ORDERS:D:96A:UN'\nBGM++1'\nUNT+3+'\n",
+    "segments": 3
+   }
+  },
+  {
+   "name": "no newlines",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM><D_1004>1</D_1004></S_BGM></M_ORDERS>",
+    "newlines": false
+   },
+   "want": {
+    "edifact": "UNH+1+ORDERS:D:96A:UN'BGM++1'UNT+3+1'",
+    "segments": 3
+   }
+  },
+  {
+   "name": "envelope",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM><D_1004>1</D_1004></S_BGM></M_ORDERS>",
+    "envelope": {
+     "sender": {
+      "id": "4000000000001",
+      "qualifier": "14"
+     },
+     "recipient": {
+      "id": "4000000000002"
+     },
+     "date": "261226",
+     "time": "1000",
+     "reference": "77"
+    }
+   },
+   "want": {
+    "edifact": "UNA:+.? '\nUNB+UNOC:3+4000000000001:14+4000000000002+261226:1000+77'\nUNH+1+ORDERS:D:96A:UN'\nBGM++1'\nUNT+3+1'\nUNZ+1+77'\n",
+    "segments": 3
+   }
+  },
+  {
+   "name": "envelope: test, no UNA, UNOB 4",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM><D_1004>1</D_1004></S_BGM></M_ORDERS>",
+    "envelope": {
+     "sender": {
+      "id": "4000000000001",
+      "qualifier": "14"
+     },
+     "recipient": {
+      "id": "4000000000002"
+     },
+     "date": "261226",
+     "time": "1000",
+     "reference": "77",
+     "test": true,
+     "una": false,
+     "syntax": "unob",
+     "syntaxVersion": 4
+    },
+    "newlines": false
+   },
+   "want": {
+    "edifact": "UNB+UNOB:4+4000000000001:14+4000000000002+261226:1000+77++++++1'UNH+1+ORDERS:D:96A:UN'BGM++1'UNT+3+1'UNZ+1+77'",
+    "segments": 3
+   }
+  },
+  {
+   "name": "envelope: version as text",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM><D_1004>1</D_1004></S_BGM></M_ORDERS>",
+    "envelope": {
+     "sender": {
+      "id": "4000000000001",
+      "qualifier": "14"
+     },
+     "recipient": {
+      "id": "4000000000002"
+     },
+     "date": "261226",
+     "time": "1000",
+     "reference": "77",
+     "syntaxVersion": "2",
+     "syntax": "UNOA"
+    }
+   },
+   "want": {
+    "edifact": "UNA:+.? '\nUNB+UNOA:2+4000000000001:14+4000000000002+261226:1000+77'\nUNH+1+ORDERS:D:96A:UN'\nBGM++1'\nUNT+3+1'\nUNZ+1+77'\n",
+    "segments": 3
+   }
+  },
+  {
+   "name": "envelope's syntax wins",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM><D_1004>ü</D_1004></S_BGM></M_ORDERS>",
+    "syntax": "UNOA",
+    "envelope": {
+     "sender": {
+      "id": "4000000000001",
+      "qualifier": "14"
+     },
+     "recipient": {
+      "id": "4000000000002"
+     },
+     "date": "261226",
+     "time": "1000",
+     "reference": "77",
+     "syntax": "UNOC"
+    }
+   },
+   "want": {
+    "edifact": "UNA:+.? '\nUNB+UNOC:3+4000000000001:14+4000000000002+261226:1000+77'\nUNH+1+ORDERS:D:96A:UN'\nBGM++ü'\nUNT+3+1'\nUNZ+1+77'\n",
+    "segments": 3
+   }
+  },
+  {
+   "name": "envelope: bad character",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM><D_1004>1</D_1004></S_BGM></M_ORDERS>",
+    "envelope": {
+     "sender": {
+      "id": "4000000000001",
+      "qualifier": "14"
+     },
+     "recipient": {
+      "id": "4000000000002"
+     },
+     "date": "261226",
+     "time": "1000",
+     "reference": "Ș"
+    }
+   },
+   "want": {
+    "error": {
+     "code": "bad_char",
+     "message": "segment 0 UNB 0020: 'Ș' (U+0218) isn't allowed in UNOC"
+    }
+   }
+  },
+  {
+   "name": "UNOC: Latin-1",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM><D_1004>Müller ÿ x</D_1004></S_BGM></M_ORDERS>"
+   },
+   "want": {
+    "edifact": "UNH+1+ORDERS:D:96A:UN'\nBGM++Müller ÿ x'\nUNT+3+1'\n",
+    "segments": 3
+   }
+  },
+  {
+   "name": "UNOC: Ș",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM><D_1004>Ș</D_1004></S_BGM></M_ORDERS>"
+   },
+   "want": {
+    "error": {
+     "code": "bad_char",
+     "message": "segment 2 (BGM) D_1004: 'Ș' (U+0218) isn't allowed in UNOC"
+    }
+   }
+  },
+  {
+   "name": "UNOC: emoji",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM><D_1004>a😀</D_1004></S_BGM></M_ORDERS>"
+   },
+   "want": {
+    "error": {
+     "code": "bad_char",
+     "message": "segment 2 (BGM) D_1004: '😀' (U+1F600) isn't allowed in UNOC"
+    }
+   }
+  },
+  {
+   "name": "UNOB: ü",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM><D_1004>ü</D_1004></S_BGM></M_ORDERS>",
+    "syntax": "UNOB"
+   },
+   "want": {
+    "error": {
+     "code": "bad_char",
+     "message": "segment 2 (BGM) D_1004: 'ü' (U+00FC) isn't allowed in UNOB"
+    }
+   }
+  },
+  {
+   "name": "UNOA: lower case",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM><D_1004>Abc</D_1004></S_BGM></M_ORDERS>",
+    "syntax": "UNOA"
+   },
+   "want": {
+    "error": {
+     "code": "bad_char",
+     "message": "segment 2 (BGM) D_1004: 'b' (U+0062) isn't allowed in UNOA"
+    }
+   }
+  },
+  {
+   "name": "UNOA: all its characters",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM><D_1004>AZ09 .,-()/='+:?!\"%&amp;*;&lt;&gt;</D_1004></S_BGM></M_ORDERS>",
+    "syntax": "UNOA"
+   },
+   "want": {
+    "edifact": "UNH+1+ORDERS:D:96A:UN'\nBGM++AZ09 .,-()/=?'?+?:??!\"%&*;<>'\nUNT+3+1'\n",
+    "segments": 3
+   }
+  },
+  {
+   "name": "UNOA: @",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM><D_1004>@</D_1004></S_BGM></M_ORDERS>",
+    "syntax": "UNOA"
+   },
+   "want": {
+    "error": {
+     "code": "bad_char",
+     "message": "segment 2 (BGM) D_1004: '@' (U+0040) isn't allowed in UNOA"
+    }
+   }
+  },
+  {
+   "name": "another syntax: only no control characters",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM><D_1004>Ș😀</D_1004></S_BGM></M_ORDERS>",
+    "syntax": "UNOY"
+   },
+   "want": {
+    "edifact": "UNH+1+ORDERS:D:96A:UN'\nBGM++Ș😀'\nUNT+3+1'\n",
+    "segments": 3
+   }
+  },
+  {
+   "name": "bad character in a composite, second segment",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM/><G_SG2><S_NAD><C_C082><D_3039>ț</D_3039></C_C082></S_NAD></G_SG2></M_ORDERS>"
+   },
+   "want": {
+    "error": {
+     "code": "bad_char",
+     "message": "segment 3 (NAD) C_C082/D_3039: 'ț' (U+021B) isn't allowed in UNOC"
+    }
+   }
+  },
+  {
+   "name": "unknown segment",
+   "input": {
+    "xml": "<M_ORDERS><S_XXX/></M_ORDERS>"
+   },
+   "want": {
+    "error": {
+     "code": "unknown_element",
+     "message": "M_ORDERS: S_XXX isn't one of its segments or groups"
+    }
+   }
+  },
+  {
+   "name": "unknown element",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM><D_1/></S_BGM></M_ORDERS>"
+   },
+   "want": {
+    "error": {
+     "code": "unknown_element",
+     "message": "(BGM): D_1 isn't one of its elements"
+    }
+   }
+  },
+  {
+   "name": "unknown in a group",
+   "input": {
+    "xml": "<M_ORDERS><G_SG2><S_BGM/></G_SG2></M_ORDERS>"
+   },
+   "want": {
+    "error": {
+     "code": "unknown_element",
+     "message": "M_ORDERS/G_SG2: S_BGM isn't one of its segments or groups"
+    }
+   }
+  },
+  {
+   "name": "unknown in a composite",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM><C_C002><D_7/></C_C002></S_BGM></M_ORDERS>"
+   },
+   "want": {
+    "error": {
+     "code": "unknown_element",
+     "message": "(BGM) C_C002: D_7 isn't one of its elements"
+    }
+   }
+  },
+  {
+   "name": "too many",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM><D_1004>1</D_1004><D_1004>2</D_1004></S_BGM></M_ORDERS>"
+   },
+   "want": {
+    "error": {
+     "code": "too_many",
+     "message": "(BGM): more than 1 × D_1004"
+    }
+   }
+  },
+  {
+   "name": "child of a data element",
+   "input": {
+    "xml": "<M_ORDERS><S_BGM><D_1004><x/></D_1004></S_BGM></M_ORDERS>"
+   },
+   "want": {
+    "error": {
+     "code": "bad_xml",
+     "message": "(BGM) D_1004 is a data element: it can't have child elements"
+    }
+   }
+  },
+  {
+   "name": "data element in the message",
+   "input": {
+    "xml": "<M_ORDERS><D_9999>1</D_9999></M_ORDERS>"
+   },
+   "want": {
+    "error": {
+     "code": "bad_xml",
+     "message": "M_ORDERS: D_9999 is a data element, but only segments and groups can be here"
+    }
+   }
+  },
+  {
+   "name": "another root",
+   "input": {
+    "xml": "<M_INVOIC/>"
+   },
+   "want": {
+    "error": {
+     "code": "bad_xml",
+     "message": "the root element is M_INVOIC, expected M_ORDERS"
+    }
+   }
+  },
+  {
+   "name": "namespace",
+   "input": {
+    "xml": "<n:M_ORDERS xmlns:n=\"urn:x\"><n:S_BGM><n:D_1225>9</n:D_1225></n:S_BGM></n:M_ORDERS>"
+   },
+   "want": {
+    "edifact": "UNH+1+ORDERS:D:96A:UN'\nBGM+++9'\nUNT+3+1'\n",
+    "segments": 3
+   }
+  }
+ ]
+}

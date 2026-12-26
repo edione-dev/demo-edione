@@ -1,0 +1,20 @@
+/* /app/roles/ */
+.roles { display: grid; gap: 12px; }
+.r-intro { margin: 0; }
+.r-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.r-new { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.r-new .fd-input { width: 18rem; }
+.r-error { color: var(--sapNegativeTextColor, var(--danger)); font-size: var(--sapFontSmallSize, 12px); margin: 4px 0 0; flex-basis: 100%; }
+.r-small { font-size: var(--sapFontSmallSize, 12px); margin: 2px 0 0; }
+.r-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.r-table .fd-table__cell { vertical-align: top; }
+.r-cell-actions { white-space: nowrap; text-align: right; }
+.r-cell-actions .r-error { white-space: normal; text-align: left; }
+.r-rename { display: flex; gap: 6px; align-items: center; }
+.r-tokens.is-link { cursor: pointer; color: var(--accent); text-decoration: underline; }
+.r-token-list { display: grid; gap: 4px; padding: 4px 0; }
+.r-tok { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.r-key { padding: 10px; border-radius: 8px; background: var(--sapWarningBackground, var(--warn-soft)); display: grid; gap: 6px; }
+.r-key-value { font-size: 13px; overflow-wrap: anywhere; user-select: all; }
+.r-key-curl { margin: 0; padding: 6px 8px; font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface); border-radius: 6px; }
+.r-actions { display: flex; gap: 8px; }

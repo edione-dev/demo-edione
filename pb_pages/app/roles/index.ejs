@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roles</title>
+  <%- include('fiori-head.ejs') %>
+  <%- ctx.resolve('app.css', { mode: 'style' }) %>
+  <%- ctx.resolve('roles.css', { mode: 'style' }) %>
+</head>
+<body>
+  <%- include('nav.ejs', { active: 'roles', email: data.email }) %>
+  <%#
+    /app/roles/: the roles (data from ./index.ts). A role is a system that may call us; a flow names one in its
+    trigger (or "none", tests only). Each row: the name, whom it was made for (older roles), the flows that use it,
+    its tokens (read in the browser), its status and its actions. Changes go through ./api/role (_private/roles.js).
+  %>
+  <%
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+    const status = (state, text, icon) =>
+      `<span class="fd-object-status fd-object-status--${state}">` +
+      (icon ? `<i class="fd-object-status__icon sap-icon--${icon}" role="presentation"></i>` : '') +
+      `<span class="fd-object-status__text">${text}</span></span>`
+    const flowLink = (id) => '/app/flows/?flow=' + encodeURIComponent(id) // opens it on the Partners page
+    const btn = (cls, icon, text, extra) => `<button type="button" class="fd-button fd-button--transparent fd-button--compact ${cls}"${extra || ''}>${icon ? `<i class="sap-icon--${icon}" role="presentation"></i>` : ''}<span class="fd-button__text">${text}</span></button>`
+  %>
+  <header class="top">
+    <h1>Roles <span class="muted">the systems that may send to us, each with its own tokens</span></h1>
+  </header>
+
+  <main class="page roles">
+    <p class="muted r-intro">A flow names the role that may call it, in its trigger: <code>http(…, { auth: "AZA" })</code>. The caller sends one of the
+      role's tokens: <code>Authorization: Bearer pbt_…</code>. Block a role to stop all its tokens at once.</p>
+
+    <div class="r-bar">
+      <button type="button" class="fd-button fd-button--emphasized" id="r-new-open"><i class="sap-icon--add" role="presentation"></i><span class="fd-button__text">New role</span></button>
+      <form class="r-new" id="r-new" hidden novalidate>
+        <label class="fd-form-label fd-form-label--required" for="r-new-name">Name</label>
+        <input class="fd-input" type="text" id="r-new-name" name="name" maxlength="100" placeholder="e.g. AZA or BIBI shop" autocomplete="off">
+        <button type="submit" class="fd-button fd-button--emphasized">Create</button>
+        <button type="button" class="fd-button fd-button--transparent" id="r-new-cancel">Cancel</button>
+        <p class="r-error" role="alert" hidden></p>
+      </form>
+    </div>
+
+    <%# The new token, once (roles.js fills it) %>
+    <div class="r-key" id="r-key" hidden>
+      <%- status('critical', 'Copy the token now: it is shown only once', 'alert') %>
+      <div><span class="muted">Role:</span> <b id="r-key-role"></b></div>
+      <code class="r-key-value" id="r-key-value"></code>
+      <p class="muted r-small">Try it (the address is the flow's, see its sender box):</p>
+      <pre class="r-key-curl" id="r-key-curl"></pre>
+      <div class="r-actions">
+        <button type="button" class="fd-button" id="r-key-copy">Copy the token</button>
+        <button type="button" class="fd-button fd-button--emphasized" id="r-key-done">Done</button>
+      </div>
+    </div>
+
+    <% if (!data.roles.length) { %>
+      <p class="muted">No roles yet. Make one for each system that sends to us: a partner's system, our ERP.</p>
+    <% } else { %>
+      <table class="fd-table r-table">
+        <thead class="fd-table__header">
+          <tr class="fd-table__row">
+            <th class="fd-table__cell" scope="col">Role</th>
+            <th class="fd-table__cell" scope="col">Used by</th>
+            <th class="fd-table__cell" scope="col">Tokens</th>
+            <th class="fd-table__cell" scope="col">Status</th>
+            <th class="fd-table__cell" scope="col"><span class="r-sr">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody class="fd-table__body">
+          <% for (const r of data.roles) { %>
+            <tr class="fd-table__row" data-role="<%= r.id %>" data-name="<%= r.name %>">
+              <td class="fd-table__cell">
+                <div class="r-name"><b><%= r.name %></b></div>
+                <form class="r-rename" hidden novalidate>
+                  <input class="fd-input fd-input--compact" type="text" name="name" maxlength="100" value="<%= r.name %>" aria-label="New name" autocomplete="off">
+                  <button type="submit" class="fd-button fd-button--emphasized fd-button--compact">Save</button>
+                  <button type="button" class="fd-button fd-button--transparent fd-button--compact r-rename-cancel">Cancel</button>
+                </form>
+                <% if (r.madeFor) { %><div class="muted r-small">made for <%= r.madeFor %></div><% } %>
+              </td>
+              <td class="fd-table__cell">
+                <% if (!r.flows.length) { %><span class="muted">no flow</span><% } %>
+                <% for (const f of r.flows) { %>
+                  <div><a href="<%= flowLink(f) %>"><code><%= f %></code></a></div>
+                <% } %>
+              </td>
+              <td class="fd-table__cell"><span class="r-tokens muted" data-tokens="<%= r.id %>">…</span></td>
+              <td class="fd-table__cell"><%- r.active ? status('positive', 'Active', 'sys-enter-2') : status('negative', 'Blocked', 'locked') %></td>
+              <td class="fd-table__cell r-cell-actions">
+                <%- btn('r-token', 'key', 'New token', r.active ? '' : ' disabled title="Unblock the role first"') %>
+                <%- btn('r-rename-open', 'edit', 'Rename') %>
+                <%- r.active ? btn('r-block', 'locked', 'Block', ' data-value="false"') : btn('r-block', 'unlocked', 'Unblock', ' data-value="true"') %>
+                <%- btn('r-delete', 'delete', 'Delete', r.flows.length ? ' disabled title="A flow uses this role"' : '') %>
+                <p class="r-error" role="alert" hidden></p>
+              </td>
+            </tr>
+            <tr class="fd-table__row r-token-row" data-token-list="<%= r.id %>" hidden>
+              <td class="fd-table__cell" colspan="5"><div class="r-token-list"></div></td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    <% } %>
+  </main>
+  <%- ctx.resolve('roles.js', { mode: 'script' }) %>
+</body>
+</html>

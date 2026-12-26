@@ -1,0 +1,21 @@
+{
+  "description": "Runs Schematron rules compiled to XSLT 2.0/3.0 (the official XRechnung, EN 16931 and Peppol BIS artefacts) on an XML document, with xmloom (pure Rust, the same findings as Saxon-HE on our tests). The caller gives the rules: this module has none of its own.",
+  "version": "0.1.0",
+  "functions": ["validate"],
+  "language": "Rust",
+  "examples": [
+    {
+      "function": "validate",
+      "input": {
+        "rules": "<xsl:stylesheet version=\"2.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:svrl=\"http://purl.oclc.org/dsdl/svrl\"><xsl:template match=\"/\"><svrl:schematron-output><xsl:if test=\"not(/Order/ID)\"><svrl:failed-assert id=\"R1\" flag=\"fatal\" location=\"/Order\"><svrl:text>An order needs an ID.</svrl:text></svrl:failed-assert></xsl:if></svrl:schematron-output></xsl:template></xsl:stylesheet>",
+        "xml": "<Order/>"
+      },
+      "output": {
+        "valid": false,
+        "errors": [{ "id": "R1", "flag": "fatal", "location": "/Order", "text": "An order needs an ID.", "test": "" }],
+        "warnings": [],
+        "fired": 0
+      }
+    }
+  ]
+}

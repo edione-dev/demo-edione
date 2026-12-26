@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A simple invoice, the destination of the sample mapping for invoic.edi (order to cash, step 3). -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:element name="Invoice" type="InvoiceType">
+    <xs:annotation><xs:documentation>The invoice for what was sent.</xs:documentation></xs:annotation>
+  </xs:element>
+
+  <xs:complexType name="InvoiceType">
+    <xs:sequence>
+      <xs:element name="Number" type="Reference"><xs:annotation><xs:documentation>Invoice number.</xs:documentation></xs:annotation></xs:element>
+      <xs:element name="Date" type="xs:date"><xs:annotation><xs:documentation>Invoice date.</xs:documentation></xs:annotation></xs:element>
+      <xs:element name="Order" type="Reference"><xs:annotation><xs:documentation>The order it belongs to.</xs:documentation></xs:annotation></xs:element>
+      <xs:element name="Despatch" type="Reference" minOccurs="0"><xs:annotation><xs:documentation>The despatch advice it bills.</xs:documentation></xs:annotation></xs:element>
+      <xs:element name="Buyer" type="GLN"><xs:annotation><xs:documentation>The buyer's GLN.</xs:documentation></xs:annotation></xs:element>
+      <xs:element name="Supplier" type="GLN"><xs:annotation><xs:documentation>The supplier's GLN.</xs:documentation></xs:annotation></xs:element>
+      <xs:element name="Currency" type="CurrencyCode"/>
+      <xs:element name="Lines">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Line" type="LineType" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="Totals" type="TotalsType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="LineType">
+    <xs:sequence>
+      <xs:element name="Item" type="GTIN"/>
+      <xs:element name="Quantity" type="QuantityType"><xs:annotation><xs:documentation>The quantity billed.</xs:documentation></xs:annotation></xs:element>
+      <xs:element name="Price" type="Amount"/>
+      <xs:element name="Amount" type="Amount"><xs:annotation><xs:documentation>Quantity × price, without VAT.</xs:documentation></xs:annotation></xs:element>
+    </xs:sequence>
+    <xs:attribute name="number" type="xs:positiveInteger" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="TotalsType">
+    <xs:sequence>
+      <xs:element name="Net" type="Amount"><xs:annotation><xs:documentation>Without VAT.</xs:documentation></xs:annotation></xs:element>
+      <xs:element name="VatRate" type="Amount"><xs:annotation><xs:documentation>Percent.</xs:documentation></xs:annotation></xs:element>
+      <xs:element name="Vat" type="Amount"><xs:annotation><xs:documentation>The VAT amount.</xs:documentation></xs:annotation></xs:element>
+      <xs:element name="Gross" type="Amount"><xs:annotation><xs:documentation>To pay.</xs:documentation></xs:annotation></xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="QuantityType">
+    <xs:simpleContent>
+      <xs:extension base="xs:decimal">
+        <xs:attribute name="unit" type="UnitCode" default="PCE"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:simpleType name="Reference">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="35"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="GLN">
+    <xs:annotation><xs:documentation>GS1 Global Location Number: 13 digits.</xs:documentation></xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[0-9]{13}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="GTIN">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[0-9]{8}|[0-9]{12,14}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Amount">
+    <xs:restriction base="xs:decimal">
+      <xs:minInclusive value="0"/>
+      <xs:fractionDigits value="4"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="CurrencyCode">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="EUR"/>
+      <xs:enumeration value="RON"/>
+      <xs:enumeration value="USD"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="UnitCode">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="PCE"/>
+      <xs:enumeration value="KGM"/>
+      <xs:enumeration value="LTR"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

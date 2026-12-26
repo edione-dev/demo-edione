@@ -1,0 +1,21 @@
+[package]
+name = "schematron"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Schematron rules compiled to XSLT (XRechnung, EN 16931, Peppol BIS) run on a document, for PocketOne"
+
+[dependencies]
+# xmloom: XSLT 3.0 / XPath 3.1 in pure Rust. Pinned: it is new (2026-12); .trials/compare.cjs checks it against
+# Saxon (converter.md section 22) before any update.
+xmloom = "=0.1.0"
+roxmltree = "0.20"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
+codegen-units = 1
+panic = "abort"

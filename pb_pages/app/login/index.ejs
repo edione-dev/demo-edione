@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo EdiOne · sign in</title>
+  <%- include('fiori-head.ejs') %>
+  <style>
+    /* Own small style: the pages' CSS is only for signed-in superusers. Colours: the SAP Horizon theme (fiori-head.ejs). */
+    :root {
+      --bg: var(--sapBackgroundColor, #f5f6f7); --surface: var(--sapGroup_ContentBackground, #fff); --text: var(--sapTextColor, #131e29);
+      --muted: var(--sapContent_LabelColor, #556b82); --border: var(--sapGroup_ContentBorderColor, #d9d9d9); --accent: var(--sapButton_Emphasized_Background, #0070f2);
+      --danger: var(--sapNegativeTextColor, #aa0808); --on-accent: var(--sapButton_Emphasized_TextColor, #fff);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 var(--sapFontFamily, system-ui, -apple-system, "Segoe UI", sans-serif); }
+    button, input { font: inherit; color: inherit; border: 1px solid var(--border); border-radius: 7px; }
+    input { background: var(--bg); padding: 6px 9px; min-width: 0; }
+    input:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+    button { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; padding: 5px 11px; cursor: pointer; }
+    button.guest { background: transparent; color: var(--accent); }
+    .login { display: grid; place-items: center; min-height: 100%; padding: 16px; }
+    .login form {
+      width: 100%; max-width: 360px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 24px; display: grid; gap: 12px;
+    }
+    .login h1 { margin: 0; font-size: 1.3rem; }
+    .login p { margin: 0; color: var(--muted); }
+    .login .note { font-size: .8rem; }
+    .login .err { color: var(--danger); min-height: 1.2em; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <div class="login">
+    <form method="post" action="/app/login">
+      <h1>Demo EdiOne</h1>
+      <p>Partners, messages and the XML/JSON → EDIFACT converter. Sign in with the instance superuser account.</p>
+      <input type="email" name="email" placeholder="Superuser email" autocomplete="username" required value="<%= data.email || '' %>" />
+      <input type="password" name="password" placeholder="Password" autocomplete="current-password" required />
+      <button type="submit">Sign in</button>
+      <p class="err" role="alert"><%= data.error || '' %></p>
+      <% if (data.guests) { %>
+        <button type="submit" name="guest" value="1" class="guest" formnovalidate>View the demo (no account)</button>
+      <% } %>
+      <p class="note">We count visits without cookies (Cloudflare Web Analytics).</p>
+    </form>
+  </div>
+</body>
+</html>

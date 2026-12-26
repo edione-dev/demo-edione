@@ -1,0 +1,260 @@
+<%#
+  Column 2 of the Partners page (../index.ejs): one partner (SAP Dynamic Page header, tabs Overview | Flows), or its
+  form (edit, new). enabled: this is the active column. The Flows tab lists the partner's code flows (FLOWS.md);
+  a row opens the flow in column 3.
+%>
+<% const { p, link, status, partnerStatus, esc, iconBtn, off, linkBtn } = ui %>
+    <div class="fd-flexible-column-layout__column fcl-mid" id="col-detail">
+      <% if (data.mode === 'view') { %>
+        <article class="obj-page" aria-label="Partner">
+          <%# the header and the tab bar stay at the top while the tab scrolls (partners.css .p-top) %>
+          <div class="p-top">
+          <header class="fd-dynamic-page__header obj-header">
+            <div class="fd-dynamic-page__title-area">
+              <div class="fd-dynamic-page__main-container">
+                <div class="fd-dynamic-page__breadcrumb-title-container">
+                  <div class="fd-dynamic-page__title-container">
+                    <a class="fd-button fd-button--transparent only-narrow" href="/app/partners/" title="Back to the list" aria-label="Back to the list"><i class="sap-icon--nav-back" role="presentation"></i></a>
+                    <h2 class="fd-title fd-dynamic-page__title"><%= p.name %></h2>
+                    <div class="fd-dynamic-page__toolbar-container">
+                      <div role="toolbar" aria-label="Partner actions" class="fd-dynamic-page__toolbar fd-toolbar fd-toolbar--clear fd-toolbar--transparent">
+                        <%- data.guest ? '' : linkBtn(enabled, link(p.id, 'edit'), 'fd-button--emphasized', 'Edit') %>
+                        <button type="button" class="fd-button fd-button--transparent" id="p-activate" data-id="<%= p.id %>" data-name="<%= p.name %>" data-active="<%= p.active %>"<%= off(enabled) %>><%= p.active ? 'Deactivate' : 'Activate' %></button>
+                      </div>
+                      <div role="toolbar" aria-label="Layout" class="fd-dynamic-page__toolbar fd-dynamic-page__toolbar--actions fd-toolbar fd-toolbar--clear fd-toolbar--transparent">
+                        <%- iconBtn('d-full', 'full-screen', 'Full screen', 'only-wide', enabled) %>
+                        <%- linkBtn(enabled, '/app/partners/', 'fd-button--transparent', '<i class="sap-icon--decline" role="presentation"></i>', ' title="Close" aria-label="Close"') %>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="fd-dynamic-page__subtitle"><%= p.code %></div>
+            </div>
+            <div class="fd-dynamic-page__collapsible-header-container">
+              <div class="fd-dynamic-page__collapsible-header" role="region" aria-label="Key facts">
+                <div class="fd-facet-group">
+                  <div class="fd-facet fd-facet--key-value" role="group">
+                    <div class="fd-title fd-title--h6 obj-facet-label">Status</div>
+                    <%- partnerStatus(p, true) %>
+                  </div>
+                  <div class="fd-facet fd-facet--key-value" role="group">
+                    <div class="fd-title fd-title--h6 obj-facet-label">EDI ID</div>
+                    <span class="fd-text"><%= p.ediId || '–' %><%= p.ediQualifier ? ' (' + p.ediQualifier + ')' : '' %></span>
+                  </div>
+                  <div class="fd-facet fd-facet--key-value" role="group">
+                    <div class="fd-title fd-title--h6 obj-facet-label">AS2 ID</div>
+                    <span class="fd-text"><%= p.as2Id || '–' %></span>
+                  </div>
+                  <div class="fd-facet fd-facet--key-value" role="group">
+                    <div class="fd-title fd-title--h6 obj-facet-label">Contact</div>
+                    <span class="fd-text p-contact">
+                      <% if (!p.contactName && !p.contactEmail && !p.contactPhone) { %>–<% } %>
+                      <% if (p.contactName) { %><span><%= p.contactName %></span><% } %>
+                      <% if (p.contactEmail) { %><a href="mailto:<%= p.contactEmail %>"><%= p.contactEmail %></a><% } %>
+                      <% if (p.contactPhone) { %><span><%= p.contactPhone %></span><% } %>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <%# SAP Icon Tab Bar (text only): Overview | Flows. The open tab is in the URL (&tab=flows); partners.js
+              switches without loading the page again. %>
+          <div class="fd-icon-tab-bar p-tabs">
+            <ul role="tablist" class="fd-icon-tab-bar__header">
+              <li role="presentation" class="fd-icon-tab-bar__item">
+                <a role="tab" class="fd-icon-tab-bar__tab" href="<%= link(p.id) %>" id="tab-overview" aria-controls="panel-overview" aria-selected="<%= data.tab === 'overview' %>" data-tab="overview">
+                  <span class="fd-icon-tab-bar__tag">Overview</span>
+                </a>
+              </li>
+              <li role="presentation" class="fd-icon-tab-bar__item">
+                <a role="tab" class="fd-icon-tab-bar__tab" href="<%= link(p.id) + '&tab=flows' %>" id="tab-flows" aria-controls="panel-flows" aria-selected="<%= data.tab === 'flows' %>" data-tab="flows">
+                  <span class="fd-icon-tab-bar__tag">Flows (<%= p.flows.length %>)</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+          </div>
+
+          <% if (!p.active) { %>
+            <div class="fd-message-strip fd-message-strip--warning obj-error" role="note">
+              <span class="fd-message-strip__sr-only">Warning</span>
+              <div class="fd-message-strip__icon-container" aria-hidden="true"><span class="sap-icon sap-icon--message-warning" role="presentation"></span></div>
+              <p class="fd-message-strip__text">This partner is inactive: it can't send or get messages.</p>
+            </div>
+          <% } %>
+
+          <%# ---- Overview: the picture, the notes, and the partner's data (like a CPI package's Overview) ---- %>
+          <section role="tabpanel" class="p-panel" id="panel-overview" aria-labelledby="tab-overview"<%- data.tab === 'overview' ? '' : ' hidden' %>>
+            <% if (p.picture) { %>
+              <figure class="p-picture">
+                <button type="button" class="p-picture-btn" id="p-zoom" title="Show the picture larger" aria-label="Show the picture larger">
+                  <img src="/app/partners/picture/<%= p.id %>?f=<%= encodeURIComponent(p.picture) %>" alt="The partner's picture" loading="lazy">
+                  <span class="p-zoom-icon" aria-hidden="true"><i class="sap-icon--zoom-in"></i></span>
+                </button>
+              </figure>
+            <% } %>
+            <%
+              // the notes: plain text; http(s) links become clickable (everything is escaped first)
+              const notes = esc(p.notes).replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]/g, (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`)
+              const when = (d) => d ? new Date(d.replace(' ', 'T')).toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : '–'
+              const who = (id, email) => email
+                ? `<span class="p-who"><span class="p-who-email" id="${id}" hidden>${esc(email)}</span><button type="button" class="fd-button fd-button--transparent p-who-show" aria-controls="${id}" aria-expanded="false"><i class="sap-icon--show" role="presentation"></i><span class="fd-button__text">Show</span></button></span>`
+                : '<span class="muted">–</span>'
+            %>
+            <dl class="p-facts">
+              <dt>Notes</dt>
+              <dd class="p-notes"><%- p.notes ? notes : '<span class="muted">No notes yet. Use Edit to write some.</span>' %></dd>
+              <dt>Code</dt><dd><%= p.code %></dd>
+              <dt>EDI ID</dt><dd><%= p.ediId || '–' %><%= p.ediQualifier ? ' (qualifier ' + p.ediQualifier + ')' : '' %></dd>
+              <dt>AS2 ID</dt><dd><%= p.as2Id || '–' %></dd>
+              <dt>Flows</dt><dd><%= p.flows.length %></dd>
+              <dt>Created</dt><dd><%= when(p.created) %></dd>
+              <dt>Created by</dt><dd><%- who('who-created', p.createdBy) %></dd>
+              <dt>Last modified</dt><dd><%= when(p.updated) %></dd>
+              <dt>Last modified by</dt><dd><%- who('who-updated', p.updatedBy) %></dd>
+            </dl>
+          </section>
+
+          <%# ---- Flows ---- %>
+          <section role="tabpanel" class="p-panel" id="panel-flows" aria-labelledby="tab-flows"<%- data.tab === 'flows' ? '' : ' hidden' %>>
+            <%# the instruction always shows, above the flows (or "No flows yet.") %>
+            <p class="muted p-hint">A flow is a file, <code>pb_hooks/flows/<%= p.code %>/&lt;name&gt;.flow.js</code>,
+              written with your LLM (FLOWS.md).</p>
+            <% if (!p.flows.length) { %>
+              <p class="muted">No flows yet.</p>
+            <% } else { %>
+              <table class="fd-table p-flows">
+                <thead class="fd-table__header">
+                  <tr class="fd-table__row">
+                    <th class="fd-table__cell" scope="col">Flow</th>
+                    <th class="fd-table__cell" scope="col">Message</th>
+                    <th class="fd-table__cell" scope="col">Start</th>
+                    <th class="fd-table__cell" scope="col">Environment</th>
+                  </tr>
+                </thead>
+                <tbody class="fd-table__body">
+                  <% for (const f of p.flows) { const href = link(p.id) + '&tab=flows&flow=' + encodeURIComponent(f.id); const on = data.flow && data.flow.id === f.id %>
+                    <tr class="fd-table__row fd-table__row--activable p-flow-row<%= on ? ' is-selected' : '' %>" data-href="<%= href %>"<%- on ? ' aria-selected="true"' : '' %>>
+                      <td class="fd-table__cell"><a href="<%= href %>"><b><%= f.name %></b></a> <span class="muted"><code><%= f.id %></code></span>
+                        <% if (f.error) { %><br><%- status('negative', esc(f.error), 'error') %><% } %></td>
+                      <td class="fd-table__cell"><%= f.message %></td>
+                      <td class="fd-table__cell"><code><%= f.start %></code></td>
+                      <td class="fd-table__cell"><%- f.test ? status('critical', 'Test', 'lab') : status('positive', 'Production', 'factory') %></td>
+                    </tr>
+                  <% } %>
+                </tbody>
+              </table>
+            <% } %>
+          </section>
+
+          <% if (p.picture) { %>
+            <%# the picture, large: a native <dialog> (Esc and the backdrop close it) %>
+            <dialog class="p-lightbox" id="p-lightbox" aria-label="The partner's picture">
+              <button type="button" class="fd-button fd-button--transparent p-lightbox-close" id="p-lightbox-close" aria-label="Close" title="Close"><i class="sap-icon--decline" role="presentation"></i></button>
+              <img src="/app/partners/picture/<%= p.id %>?f=<%= encodeURIComponent(p.picture) %>" alt="The partner's picture, large">
+            </dialog>
+          <% } %>
+        </article>
+
+      <% } else if (data.mode === 'edit' || data.mode === 'new') { %>
+        <% const x = p || { name: '', code: '', ediId: '', ediQualifier: '', contactName: '', contactEmail: '', contactPhone: '', as2Id: '' } %>
+        <form class="obj-page p-form" id="p-form" data-action="<%= p ? 'update' : 'create' %>" data-id="<%= p ? p.id : '' %>" novalidate aria-label="<%= p ? 'Edit partner' : 'New partner' %>">
+          <header class="fd-dynamic-page__header obj-header">
+            <div class="fd-dynamic-page__title-area">
+              <div class="fd-dynamic-page__main-container">
+                <div class="fd-dynamic-page__breadcrumb-title-container">
+                  <div class="fd-dynamic-page__title-container">
+                    <h2 class="fd-title fd-dynamic-page__title"><%= p ? p.name : 'New partner' %></h2>
+                    <div class="fd-dynamic-page__toolbar-container">
+                      <div role="toolbar" aria-label="Layout" class="fd-dynamic-page__toolbar fd-dynamic-page__toolbar--actions fd-toolbar fd-toolbar--clear fd-toolbar--transparent">
+                        <%- iconBtn('d-full', 'full-screen', 'Full screen', 'only-wide') %>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="fd-dynamic-page__subtitle"><%= p ? 'Edit the partner' : 'A trading partner: who sends you EDI messages or gets them from you' %></div>
+            </div>
+          </header>
+
+          <div class="fd-message-strip fd-message-strip--error obj-error" role="alert" id="p-error" hidden>
+            <span class="fd-message-strip__sr-only">Error</span>
+            <div class="fd-message-strip__icon-container" aria-hidden="true"><span class="sap-icon sap-icon--message-error" role="presentation"></span></div>
+            <p class="fd-message-strip__text" id="p-error-text"></p>
+          </div>
+
+          <%
+            const field = (name, label, value, opts = {}) => `
+              <div class="fd-form-item p-field">
+                <label class="fd-form-label${opts.required ? ' fd-form-label--required' : ''}" for="f-${name}">${label}</label>
+                <input class="fd-input" type="${opts.type || 'text'}" id="f-${name}" name="${name}" value="${esc(value)}"
+                  ${opts.max ? `maxlength="${opts.max}"` : ''} ${opts.placeholder ? `placeholder="${esc(opts.placeholder)}"` : ''}
+                  autocomplete="off" aria-describedby="e-${name}"${opts.required ? ' aria-required="true"' : ''}>
+                <div class="p-field-error" id="e-${name}" hidden></div>
+              </div>`
+          %>
+          <section class="obj-section" aria-labelledby="g-general">
+            <h3 id="g-general">General</h3>
+            <div class="p-grid">
+              <%- field('name', 'Name', x.name, { required: true, max: 100, placeholder: 'e.g. AZA Group' }) %>
+              <%- field('code', 'Code', x.code, { required: true, max: 50, placeholder: 'e.g. aza-group' }) %>
+            </div>
+          </section>
+          <section class="obj-section" aria-labelledby="g-edi">
+            <h3 id="g-edi">EDI</h3>
+            <div class="p-grid">
+              <%- field('edi_id', 'EDI ID', x.ediId, { max: 35, placeholder: 'e.g. 4012345000009 (GLN)' }) %>
+              <%- field('edi_qualifier', 'EDI qualifier', x.ediQualifier, { max: 4, placeholder: 'e.g. 14 (GLN), ZZZ' }) %>
+              <%- field('as2_id', 'AS2 ID', x.as2Id, { placeholder: 'the partner\'s AS2-From' }) %>
+            </div>
+          </section>
+          <section class="obj-section" aria-labelledby="g-contact">
+            <h3 id="g-contact">Contact</h3>
+            <div class="p-grid">
+              <%- field('contact_name', 'Name', x.contactName, { max: 100 }) %>
+              <%- field('contact_email', 'Email', x.contactEmail, { type: 'email' }) %>
+              <%- field('contact_phone', 'Phone', x.contactPhone, { type: 'tel', max: 50 }) %>
+            </div>
+          </section>
+
+          <section class="obj-section" aria-labelledby="g-notes">
+            <h3 id="g-notes">Notes</h3>
+            <div class="fd-form-item p-field">
+              <label class="fd-form-label" for="f-notes">Notes <span class="muted">(plain text; links become clickable)</span></label>
+              <textarea class="fd-textarea fd-input p-notes-input" id="f-notes" name="notes" rows="6" maxlength="20000" aria-describedby="e-notes"
+                placeholder="e.g. what this partner sends and gets, who to call, links to tickets or specs"><%= x.notes || '' %></textarea>
+              <div class="p-field-error" id="e-notes" hidden></div>
+            </div>
+          </section>
+          <section class="obj-section" aria-labelledby="g-picture">
+            <h3 id="g-picture">Picture</h3>
+            <p class="muted p-hint">For example a diagram of the partner's flows. PNG, JPEG, WebP or GIF, up to 5 MB.</p>
+            <div class="p-picture-edit">
+              <img id="p-preview" alt="The picture" <%- p && p.picture ? `src="/app/partners/picture/${p.id}?f=${encodeURIComponent(p.picture)}"` : 'hidden' %>>
+              <div class="p-picture-actions">
+                <label class="fd-button" for="f-picture"><i class="sap-icon--upload" role="presentation"></i><span class="fd-button__text"><%= p && p.picture ? 'Replace…' : 'Choose…' %></span></label>
+                <input type="file" id="f-picture" accept="image/png,image/jpeg,image/webp,image/gif" class="p-file">
+                <% if (p && p.picture) { %>
+                  <label class="p-remove"><input type="checkbox" id="f-picture-remove"> Remove the picture</label>
+                <% } %>
+                <div class="p-field-error" id="e-picture" hidden></div>
+              </div>
+            </div>
+          </section>
+
+          <%# SAP floating footer: the final actions of the form %>
+          <div class="fd-bar fd-bar--floating-footer p-footer">
+            <div class="fd-bar__right">
+              <div class="fd-bar__element"><button type="submit" class="fd-button fd-button--emphasized" id="p-save"><%= p ? 'Save' : 'Create' %></button></div>
+              <div class="fd-bar__element"><a class="fd-button fd-button--transparent" href="<%= p ? link(p.id) : '/app/partners/' %>" id="p-cancel">Cancel</a></div>
+            </div>
+          </div>
+        </form>
+
+      <% } else if (data.missing) { %>
+        <p class="muted obj-page p-gone">This partner doesn't exist (any more). <a href="/app/partners/">Back to the list</a></p>
+      <% } %>
+    </div>

@@ -1,0 +1,288 @@
+<%#
+  The app's shell, for every page under /app: include('nav.ejs', { active, email }), first thing in <body>.
+  The page's <head> must include('fiori-head.ejs') (the SAP theme, fonts and components).
+  - On top, the SAP shell bar (fd-shellbar): the menu button, the app's name, and the account menu (who is signed
+    in, sign out).
+  - On the left, the SAP side navigation (fd-side-nav + fd-navigation-list).
+  active: home | as2 | messages | partners | mappings | structures | roles | debug. The menu button folds the side navigation to icons
+  (wide screens, remembered in localStorage "ams.nav") or opens it over the page (narrow screens).
+  The page itself only moves right and down (body padding); --shell-h is the shell bar's height, for pages that
+  stick things to the top.
+%>
+<%
+  // a guest of the public demo (pb_hooks/lib/guest.js): fewer pages, no tools; the server refuses the rest anyway
+  const guest = !!(ctx.data && ctx.data.guest)
+  const items = [
+    { id: 'home', label: 'Home', href: '/app/home/', icon: 'home' },
+    { id: 'as2', label: 'AS2 monitor', href: '/app/as2/', icon: 'line-chart' },
+    { id: 'messages', label: 'Messages', href: '/app/messages/', icon: 'email' },
+    { id: 'partners', label: 'Partners', href: '/app/partners/', icon: 'group' },
+    { id: 'mappings', label: 'Mappings', href: '/app/mappings/', icon: 'switch-views' },
+    { id: 'structures', label: 'Structures', href: '/app/mappings/structures/', icon: 'tree' },
+    { id: 'roles', label: 'Roles', href: '/app/roles/', icon: 'key' },
+  ].filter((it) => !guest || it.id !== 'roles')
+  // At the bottom: the tools for building the app, not for the EDI work
+  const tools = guest ? [] : [
+    // both open in a new tab, so the EDI page stays where it was
+    { id: 'debug', label: 'Debugger', href: '/app/debug/', icon: 'wrench', newTab: true },
+    { label: 'Admin UI', href: '/_/', icon: 'database', newTab: true },
+  ]
+  const item = (it, current) => `
+      <li class="fd-navigation-list__item" role="none">
+        <a class="fd-navigation-list__content${current ? ' is-selected' : ''}" href="${it.href}" title="${it.label}${it.newTab ? ' (opens in a new tab)' : ''}"${current ? ' aria-current="page"' : ''}${it.newTab ? ' target="_blank" rel="noopener"' : ''}>
+          <div class="fd-navigation-list__content-container">
+            <span class="fd-navigation-list__icon"><i class="sap-icon--${it.icon}" role="presentation"></i></span>
+            <span class="fd-navigation-list__text">${it.label}</span>
+          </div>
+        </a>
+      </li>`
+%>
+<style>
+  :root { --shell-h: 3.25rem; --nav-w: 15rem; --nav-w-small: 4rem; }
+  html.nav-small { --nav-w: var(--nav-w-small); }
+  body { padding-top: var(--shell-h); padding-left: var(--nav-w); }
+
+  .shell { position: fixed; inset: 0 0 auto 0; z-index: 51; }
+  .shell-brand { text-decoration: none; }
+  /* The user menu (SAP fd-user-menu in an fd-popover): opens under the avatar */
+  .shell .fd-user-menu .fd-popover__body { top: calc(100% + .25rem); min-width: 18rem; }
+  .shell .fd-user-menu__subline[hidden] { display: none; }
+  .shell .fd-popover__body .fd-menu__link { cursor: pointer; }
+  /* The theme menu: under its button */
+  .shell .shell-popover { top: calc(100% + .25rem); min-width: 10rem; }
+
+  /* The side navigation */
+  .nav {
+    position: fixed; top: var(--shell-h); bottom: 0; left: 0; width: var(--nav-w); z-index: 50; --fdSideNav_Width: var(--nav-w);
+    height: auto; max-height: none; /* fd-side-nav says 100%: here top and bottom set it */
+    border-right: 1px solid var(--sapGroup_ContentBorderColor, var(--border)); overflow: hidden;
+  }
+  .nav .fd-side-nav__container--top { overflow-y: auto; height: auto; min-height: 0; }
+  html.nav-small .nav .fd-side-nav__container--top { overflow: visible; }
+  .nav a.fd-navigation-list__content { text-decoration: none; }
+  .nav-veil { display: none; }
+
+  /* Narrow screens: the side navigation is hidden and opens over the page (always wide there) */
+  @media (max-width: 800px) {
+    body { padding-left: 0; }
+    html.nav-small { --nav-w: 15rem; }
+    .nav { transform: translateX(-100%); transition: transform .18s ease; }
+    html.nav-open .nav { transform: none; box-shadow: var(--sapContent_Shadow3, 0 0 24px rgb(0 0 0 / .25)); }
+    html.nav-open .nav-veil { display: block; position: fixed; inset: var(--shell-h) 0 0 0; z-index: 49; background: var(--sapBlockLayer_Background, rgb(0 0 0 / .3)); opacity: .4; }
+  }
+  @media (prefers-reduced-motion: reduce) { .nav { transition: none; } }
+</style>
+<script>
+  // Before the page paints: the folded state from last time (wide screens only)
+  if (localStorage.getItem("ams.nav") === "small") document.documentElement.classList.add("nav-small")
+</script>
+
+<% if (guest) { %>
+<script>document.documentElement.setAttribute("data-guest", "")</script>
+<style>
+  /* What a guest can't use: links to the admin UI, the debugger and the files, and everything that changes something */
+  [data-guest] :is(a[href^="/_/"], a[href^="/app/debug"], a[href^="/app/messages/file/"], a[title^="Open the flow's file"],
+    a[href*="mode=new"], a[href*="mode=edit"], .p-create, #p-activate, .v1-create, #v1-desc-edit, .st-create, #st-desc-edit, #v1-who-show, #st-who-show,
+    #map-edit, #map-stop, #map-activate, #map-save, #map-undo, #map-name, #map-note, #xsd-upload, #xsd-catalog, #dest-upload, #dest-catalog,
+    #f-period, .live, .howto) { display: none !important; }
+  .shell-guest { color: inherit; padding: 0 .5rem; white-space: nowrap; }
+</style>
+<% } %>
+<header class="fd-shellbar fd-shellbar--side-nav shell" role="banner" aria-label="Shell bar">
+  <div class="fd-shellbar__group fd-shellbar__group--product">
+    <button type="button" class="fd-button fd-button--transparent fd-shellbar__button" id="nav-burger" aria-controls="nav" aria-expanded="true" aria-label="Main navigation" title="Main navigation">
+      <i class="sap-icon--menu2" role="presentation"></i>
+    </button>
+    <a class="fd-shellbar__branding shell-brand" href="/app/home/" aria-label="Demo EdiOne, home">
+      <span class="fd-shellbar__title">Demo EdiOne</span>
+    </a>
+  </div>
+  <div class="fd-shellbar__group fd-shellbar__group--actions">
+    <div class="fd-shellbar__action">
+      <%# The theme: System (like the computer), Light or Dark; remembered in this browser (fiori-head.ejs) %>
+      <div class="fd-popover fd-popover--right">
+        <div class="fd-popover__control">
+          <button type="button" class="fd-button fd-button--transparent fd-shellbar__button" id="nav-theme" aria-controls="theme-menu-body" aria-expanded="false" aria-haspopup="menu" aria-label="Theme" title="Theme">
+            <i class="sap-icon--laptop" role="presentation"></i>
+          </button>
+        </div>
+        <div class="fd-popover__body fd-popover__body--right fd-popover__body--no-arrow shell-popover" aria-hidden="true" id="theme-menu-body">
+          <nav class="fd-menu fd-menu--icons" aria-label="Theme">
+            <ul class="fd-menu__list fd-menu__list--no-shadow" role="menu">
+              <% for (const [t, label, icon] of [['auto', 'System', 'laptop'], ['light', 'Light', 'light-mode'], ['dark', 'Dark', 'dark-mode']]) { %>
+                <li class="fd-menu__item" role="presentation">
+                  <a class="fd-menu__link" role="menuitemradio" aria-checked="false" tabindex="0" data-theme="<%= t %>">
+                    <span class="fd-menu__addon-before"><i class="sap-icon--<%= icon %>" role="presentation"></i></span>
+                    <span class="fd-menu__title"><%= label %></span>
+                  </a>
+                </li>
+              <% } %>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+    <% if (guest) { %>
+      <div class="fd-shellbar__action"><span class="shell-guest">Demo, view only</span></div>
+      <div class="fd-shellbar__action">
+        <form method="post" action="/app/logout"><button type="submit" class="fd-button fd-button--transparent fd-shellbar__button"><span class="fd-button__text">Leave</span></button></form>
+      </div>
+    <% } %>
+    <% if (email) { %>
+      <div class="fd-shellbar__action">
+        <%# The SAP user menu. The avatar is a person icon (no initials) and the email stays hidden until "Show email"
+            is clicked (hidden again on every page load), so nothing personal shows when the screen is shared. %>
+        <div class="fd-popover fd-popover--right fd-user-menu" id="user-menu">
+          <div class="fd-popover__control">
+            <button type="button" class="fd-button fd-button--transparent fd-shellbar__button fd-user-menu__control" id="nav-account" aria-controls="user-menu-body" aria-expanded="false" aria-haspopup="dialog" aria-label="User menu" title="User menu">
+              <span class="fd-avatar fd-avatar--xs fd-avatar--circle fd-shellbar__avatar--circle" role="presentation">
+                <i class="fd-avatar__icon sap-icon--person-placeholder" role="presentation"></i>
+              </span>
+            </button>
+          </div>
+          <div class="fd-popover__body fd-popover__body--right fd-popover__body--no-arrow" aria-hidden="true" id="user-menu-body" role="dialog" aria-label="User menu">
+            <div class="fd-popover__wrapper fd-user-menu__popover-wrapper">
+              <div class="fd-user-menu__body">
+                <div class="fd-user-menu__header">
+                  <span class="fd-avatar fd-avatar--lg fd-avatar--circle" role="presentation">
+                    <i class="fd-avatar__icon sap-icon--person-placeholder" role="presentation"></i>
+                  </span>
+                  <div class="fd-user-menu__header-container">
+                    <div class="fd-user-menu__user-name">Superuser</div>
+                    <div class="fd-user-menu__subline fd-user-menu__subline--wrap" id="nav-email" hidden><%= email %></div>
+                  </div>
+                </div>
+                <div class="fd-user-menu__content-container">
+                  <nav class="fd-menu fd-menu--icons fd-user-menu__menu" aria-label="User menu">
+                    <ul class="fd-menu__list fd-user-menu__menu-list" role="menu">
+                      <li class="fd-menu__item" role="presentation">
+                        <a class="fd-menu__link" role="menuitem" tabindex="0" id="nav-who" aria-expanded="false" aria-controls="nav-email">
+                          <span class="fd-menu__addon-before"><i class="sap-icon--show" role="presentation"></i></span>
+                          <span class="fd-menu__title">Show email</span>
+                        </a>
+                      </li>
+                    </ul>
+                  </nav>
+                </div>
+              </div>
+              <div class="fd-bar fd-bar--footer">
+                <div class="fd-bar__right">
+                  <div class="fd-bar__element">
+                    <form method="post" action="/app/logout">
+                      <button type="submit" class="fd-button fd-button--transparent">
+                        <i class="sap-icon--log" role="presentation"></i>
+                        <span class="fd-button__text">Sign out</span>
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</header>
+
+<nav class="fd-side-nav nav" id="nav" aria-label="Main menu">
+  <script>if (document.documentElement.classList.contains("nav-small") && !matchMedia("(max-width: 800px)").matches) document.currentScript.parentElement.classList.add("is-collapsed")</script>
+  <div class="fd-side-nav__container fd-side-nav__container--top">
+    <ul class="fd-navigation-list level-1">
+      <% for (const it of items) { %><%- item(it, active === it.id) %><% } %>
+    </ul>
+  </div>
+  <div class="fd-side-nav__separator" role="separator"></div>
+  <div class="fd-side-nav__container fd-side-nav__container--bottom">
+    <ul class="fd-navigation-list level-1">
+      <% for (const it of tools) { %><%- item(it, !!it.id && active === it.id) %><% } %>
+    </ul>
+  </div>
+</nav>
+<div class="nav-veil" id="nav-veil"></div>
+
+<script>
+  (() => {
+    const root = document.documentElement
+    const nav = document.getElementById("nav")
+    const narrow = matchMedia("(max-width: 800px)")
+    const burger = document.getElementById("nav-burger")
+    // Folded = icons only; never on narrow screens, where the menu opens over the page instead
+    const show = () => {
+      nav.classList.toggle("is-collapsed", !narrow.matches && root.classList.contains("nav-small"))
+      burger.setAttribute("aria-expanded", narrow.matches ? String(root.classList.contains("nav-open")) : String(!root.classList.contains("nav-small")))
+    }
+    const toggle = () => {
+      if (narrow.matches) root.classList.toggle("nav-open")
+      else localStorage.setItem("ams.nav", root.classList.toggle("nav-small") ? "small" : "wide")
+      show()
+    }
+    burger.addEventListener("click", toggle)
+    document.getElementById("nav-veil").addEventListener("click", toggle)
+    narrow.addEventListener("change", () => { root.classList.remove("nav-open"); show() })
+
+    // The shell bar's popovers (theme menu, user menu): one open at a time, closed by a click outside or Esc
+    const popovers = []
+    const popover = (buttonId, bodyId) => {
+      const button = document.getElementById(buttonId)
+      const body = document.getElementById(bodyId)
+      if (!button || !body) return null
+      const p = {
+        button,
+        isOpen: () => body.getAttribute("aria-hidden") === "false",
+        open: (yes) => { body.setAttribute("aria-hidden", String(!yes)); button.setAttribute("aria-expanded", String(yes)) },
+      }
+      button.addEventListener("click", (e) => {
+        e.stopPropagation()
+        const yes = !p.isOpen()
+        for (const q of popovers) q.open(false)
+        p.open(yes)
+      })
+      body.addEventListener("click", (e) => e.stopPropagation())
+      popovers.push(p)
+      return p
+    }
+    document.addEventListener("click", () => { for (const p of popovers) p.open(false) })
+    const onKey = (el, fn) => {
+      el.addEventListener("click", fn)
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn() } })
+    }
+
+    // The theme menu: System, Light or Dark (window.amsTheme, from fiori-head.ejs)
+    const themeMenu = popover("nav-theme", "theme-menu-body")
+    if (themeMenu && window.amsTheme) {
+      const icons = { auto: "laptop", light: "light-mode", dark: "dark-mode" }
+      const mark = () => {
+        const t = amsTheme.get()
+        document.querySelector("#nav-theme i").className = "sap-icon--" + icons[t]
+        for (const a of document.querySelectorAll("#theme-menu-body [data-theme]")) {
+          a.classList.toggle("is-selected", a.dataset.theme === t)
+          a.setAttribute("aria-checked", String(a.dataset.theme === t))
+        }
+      }
+      for (const a of document.querySelectorAll("#theme-menu-body [data-theme]"))
+        onKey(a, () => { amsTheme.set(a.dataset.theme); mark(); themeMenu.open(false); themeMenu.button.focus() })
+      mark()
+    }
+
+    // The user menu: who is signed in, sign out
+    if (popover("nav-account", "user-menu-body")) {
+      const who = document.getElementById("nav-who")
+      const email = document.getElementById("nav-email")
+      const flip = () => {
+        email.hidden = !email.hidden
+        who.setAttribute("aria-expanded", String(!email.hidden))
+        who.querySelector(".fd-menu__title").textContent = email.hidden ? "Show email" : "Hide email"
+        who.querySelector("i").className = email.hidden ? "sap-icon--show" : "sap-icon--hide"
+      }
+      onKey(who, flip)
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return
+      const p = popovers.find((q) => q.isOpen())
+      if (p) { p.open(false); p.button.focus() }
+      else if (root.classList.contains("nav-open")) toggle()
+    })
+    show()
+  })()
+</script>

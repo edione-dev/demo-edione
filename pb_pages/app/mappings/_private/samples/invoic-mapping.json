@@ -1,0 +1,28 @@
+{
+  "name": "Sample: invoic.edi to invoice.xml",
+  "description": "Order to cash, step 3: the supplier's invoice (INVOIC D.96A) as a simple XML. It names the order (RFF+ON) and the despatch advice (RFF+AAK); the lines bill what was sent.",
+  "note": "First version: header with both references, lines, totals with VAT",
+  "sourceMessage": "INVOIC_D96A",
+  "destName": "invoice.xsd",
+  "destRoot": "Invoice",
+  "rules": [
+    {"id": "n", "target": "Number", "expr": {"src": "BGM.1004"}},
+    {"id": "d", "target": "Date", "expr": {"fn": "formatDate", "args": [{"src": "DTM[C507.2005=137].C507.2380"}, "yyyyMMdd", "yyyy-MM-dd"]}},
+    {"id": "o", "target": "Order", "expr": {"src": "SG1[RFF.C506.1153=ON].RFF.C506.1154"}},
+    {"id": "dn", "target": "Despatch", "expr": {"src": "SG1[RFF.C506.1153=AAK].RFF.C506.1154"}},
+    {"id": "b", "target": "Buyer", "expr": {"src": "SG2[NAD.3035=BY].NAD.C082.3039"}},
+    {"id": "s", "target": "Supplier", "expr": {"src": "SG2[NAD.3035=SU].NAD.C082.3039"}},
+    {"id": "c", "target": "Currency", "expr": {"src": "SG7[CUX.C504.6347=2].CUX.C504.6345"}},
+    {"id": "line", "target": "Lines/Line", "forEach": "SG25"},
+    {"id": "nr", "target": "Lines/Line/@number", "expr": {"src": "LIN.1082"}},
+    {"id": "item", "target": "Lines/Line/Item", "expr": {"src": "LIN.C212.7140"}},
+    {"id": "unit", "target": "Lines/Line/Quantity/@unit", "expr": {"src": "QTY[C186.6063=47].C186.6411"}},
+    {"id": "qty", "target": "Lines/Line/Quantity/#text", "expr": {"src": "QTY[C186.6063=47].C186.6060"}},
+    {"id": "price", "target": "Lines/Line/Price", "expr": {"src": "SG28[PRI.C509.5125=AAA].PRI.C509.5118"}},
+    {"id": "amount", "target": "Lines/Line/Amount", "expr": {"src": "SG26[MOA.C516.5025=203].MOA.C516.5004"}},
+    {"id": "net", "target": "Totals/Net", "expr": {"src": "SG48[MOA.C516.5025=125].MOA.C516.5004"}},
+    {"id": "rate", "target": "Totals/VatRate", "expr": {"src": "SG6[TAX.C241.5153=VAT].TAX.C243.5278"}},
+    {"id": "vat", "target": "Totals/Vat", "expr": {"src": "SG48[MOA.C516.5025=124].MOA.C516.5004"}},
+    {"id": "gross", "target": "Totals/Gross", "expr": {"src": "SG48[MOA.C516.5025=77].MOA.C516.5004"}}
+  ]
+}

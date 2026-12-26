@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "description": "A purchase order, as a JSON message (the same order as order.xml).",
+  "type": "object",
+  "required": ["number", "date", "currency", "buyer", "supplier", "lines"],
+  "properties": {
+    "number": { "type": "string", "minLength": 1, "maxLength": 35, "description": "Purchase order number." },
+    "date": { "type": "string", "format": "date", "description": "Order date." },
+    "currency": { "enum": ["EUR", "RON", "USD"] },
+    "buyer": { "$ref": "#/$defs/GLN", "description": "The buyer's GLN." },
+    "supplier": { "$ref": "#/$defs/GLN", "description": "The supplier's GLN." },
+    "delivery": { "$ref": "#/$defs/GLN", "description": "Where the goods go, if not to the buyer." },
+    "lines": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Line" } }
+  },
+  "$defs": {
+    "GLN": { "type": "string", "pattern": "^[0-9]{13}$" },
+    "Line": {
+      "type": "object",
+      "required": ["number", "item", "quantity", "price"],
+      "properties": {
+        "number": { "type": "integer", "minimum": 1 },
+        "item": { "$ref": "#/$defs/GLN", "description": "The item's GTIN." },
+        "quantity": { "type": "number" },
+        "unit": { "enum": ["PCE", "KGM", "MTR"], "description": "Unit of measure (UN/ECE Rec. 20)." },
+        "price": { "type": "number", "description": "Net unit price." }
+      }
+    }
+  }
+}

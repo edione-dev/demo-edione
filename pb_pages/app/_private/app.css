@@ -1,0 +1,68 @@
+/* /app: the overview. The same colours as the converter (mappings/_private/converter.css), light and dark */
+:root {
+  /* The SAP Horizon theme (light or dark, from /fiori/, see _private/fiori-head.ejs). Our short names point to the
+     SAP tokens, so every page follows the theme. The values after the comma are only used if /fiori/ didn't load. */
+  --bg: var(--sapBackgroundColor, #f5f6f7);
+  --surface: var(--sapGroup_ContentBackground, #fff);
+  --surface-2: var(--sapList_Hover_Background, #eaecee);
+  --text: var(--sapTextColor, #131e29);
+  --muted: var(--sapContent_LabelColor, #556b82);
+  --border: var(--sapGroup_ContentBorderColor, #d9d9d9);
+  --accent: var(--sapLinkColor, #0064d9);
+  --accent-soft: var(--sapList_SelectionBackgroundColor, #ebf8ff);
+  --on-accent: var(--sapButton_Emphasized_TextColor, #fff);
+  --danger: var(--sapNegativeTextColor, #aa0808);
+  --danger-soft: var(--sapErrorBackground, #ffeaf4);
+  --warn: var(--sapCriticalTextColor, #b44f00);
+  --warn-soft: var(--sapWarningBackground, #fff8d6);
+  --mono: var(--sapContent_MonospaceFontFamily, ui-monospace, "SF Mono", Menlo, Consolas, monospace);
+  --font: var(--sapFontFamily, system-ui, -apple-system, "Segoe UI", sans-serif);
+}
+* { box-sizing: border-box; }
+/* hidden means hidden, also on SAP components that set their own display (e.g. fd-list__item: flex) */
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.45 var(--font); }
+/* Plain buttons in the SAP Horizon style. In a layer, so the SAP components (fd-*) and each page's own rules win */
+@layer base {
+  button, .button {
+    font: inherit; font-family: var(--sapButton_FontFamily, inherit); color: var(--sapButton_TextColor, var(--accent));
+    background: var(--sapButton_Background, var(--surface)); border: 1px solid var(--sapButton_BorderColor, var(--border));
+    border-radius: var(--sapButton_BorderCornerRadius, 8px); min-height: var(--sapElement_Compact_Height, 26px);
+    padding: 2px 10px; cursor: pointer; text-decoration: none; display: inline-block;
+  }
+  button:hover:not(:disabled), .button:hover { background: var(--sapButton_Hover_Background, var(--surface-2)); border-color: var(--sapButton_Hover_BorderColor, var(--border)); }
+  button:disabled { opacity: .45; cursor: default; }
+  .button.primary, button.primary {
+    background: var(--sapButton_Emphasized_Background, var(--accent)); border-color: var(--sapButton_Emphasized_BorderColor, var(--accent));
+    color: var(--sapButton_Emphasized_TextColor, #fff); font-weight: var(--sapButton_Emphasized_FontWeight, bold);
+  }
+  .button.primary:hover, button.primary:hover:not(:disabled) { background: var(--sapButton_Emphasized_Hover_Background, var(--accent)); border-color: var(--sapButton_Emphasized_Hover_Background, var(--accent)); }
+}
+a { color: var(--accent); }
+code { font-family: var(--mono); font-size: 12px; }
+.muted { color: var(--muted); }
+.warn { color: var(--warn); }
+
+.top { display: flex; align-items: baseline; gap: 16px; padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.top h1 { margin: 0; font-size: 16px; }
+.top h1 .muted { font-weight: 400; margin-left: 6px; }
+.top .button { margin-left: auto; }
+.top .links { margin-left: auto; display: flex; gap: 8px; }
+.top .links .button { margin-left: 0; }
+.signout { display: flex; align-items: center; gap: 8px; margin: 0; }
+
+.page { max-width: 1200px; margin: 0 auto; padding: 16px; }
+.intro { margin: 0 0 16px; }
+.meta { margin: 4px 0 0; }
+.edit { font-size: 11px; margin-left: 4px; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); background: var(--surface-2); }
+tr.partner-first td { border-top: 2px solid var(--border); }
+td.partner { min-width: 18ch; }
+
+.badge { font-size: 11px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--border); }
+.badge.on { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.badge.off { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+.dir { white-space: nowrap; }

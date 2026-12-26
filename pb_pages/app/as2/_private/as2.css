@@ -1,0 +1,83 @@
+/* /app/as2/: the AS2 monitor. Builds on ../../_private/app.css (the colours, light and dark) */
+/* The FCL layout and the object header: ../../_private/fcl.css (shared with Messages and Partners) */
+
+/* The status tabs: SAP Icon Tab Bar (filter variant) */
+.as2-tabs { margin: -8px -16px 12px; overflow-x: auto; }
+.as2-tabs .fd-icon-tab-bar__header { padding-inline: 16px; }
+.as2-tabs .fd-icon-tab-bar__tab { cursor: pointer; }
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.toolbar select, .toolbar input[type=search] {
+  font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px;
+}
+.toolbar select.set, .toolbar input.set { border-color: var(--accent); }
+.live { display: flex; align-items: center; gap: 6px; margin-right: 8px; }
+.today { margin-left: auto; font-size: 12px; }
+.howto { color: var(--muted); margin-bottom: 12px; }
+.howto summary { cursor: pointer; }
+.howto p { margin: 6px 0; }
+
+.list { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: auto; }
+.list td { white-space: nowrap; }
+.list td.file { max-width: 26ch; overflow: hidden; text-overflow: ellipsis; }
+.list td.mdn { max-width: 30ch; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+.list tbody tr { cursor: pointer; }
+.list tbody tr:hover td { background: var(--surface-2); }
+.list tbody tr.selected td { background: var(--accent-soft); }
+.list tbody tr.new td { animation: flash 2.5s ease-out; }
+@keyframes flash { from { background: var(--accent-soft); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .list tbody tr.new td { animation: none; } }
+.list tbody tr:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.list .fd-object-status { font-size: inherit; }
+.r { text-align: right; font-variant-numeric: tabular-nums; }
+.time { font-variant-numeric: tabular-nums; }
+.time .ago { color: var(--muted); margin-left: 6px; font-size: 11px; }
+.dir { white-space: nowrap; }
+.dir.in { color: var(--accent); }
+
+/* The detail column: SAP Dynamic Page header (fcl.css), then the fields, the content and the headers */
+.detail h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 16px 0 6px; }
+.detail dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 12px; margin: 8px 0 0; }
+.detail dt { color: var(--muted); }
+.detail dd { margin: 0; overflow-wrap: anywhere; }
+.detail table td:first-child { color: var(--muted); white-space: nowrap; }
+.detail table td { overflow-wrap: anywhere; font-family: var(--mono); font-size: 12px; }
+.detail .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+pre.payload {
+  font-family: var(--mono); font-size: 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px;
+  padding: 8px 10px; margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 50vh; overflow: auto;
+}
+pre.payload .tag { color: var(--accent); font-weight: 600; }
+
+/* the source popup (a <dialog>) */
+.src-btn { padding: 0 5px; margin-right: 6px; font-size: 12px; line-height: 18px; }
+dialog.source {
+  width: min(1200px, 94vw); height: min(86vh, 1000px); padding: 0; border: 1px solid var(--border); border-radius: 12px;
+  background: var(--surface); color: var(--text); flex-direction: column;
+}
+dialog.source[open] { display: flex; }
+dialog.source::backdrop { background: rgba(0, 0, 0, .55); }
+.src-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+.src-head .titles { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.src-head h2 { margin: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.src-head .titles .muted { font-size: 12px; }
+.src-head .seg { display: inline-flex; }
+.src-head .seg button { border-radius: 0; margin-left: -1px; }
+.src-head .seg button:first-child { border-radius: 6px 0 0 6px; }
+.src-head .seg button:last-child { border-radius: 0 6px 6px 0; }
+.src-head .seg button[aria-pressed=true] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); position: relative; }
+.src-head .seg button:disabled { opacity: .45; cursor: default; }
+.src-body { flex: 1; overflow: auto; padding: 0; }
+.src-body .warn, .src-body .muted { padding: 10px 14px; margin: 0; }
+pre.code { margin: 0; padding: 8px 0; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; counter-reset: ln; }
+pre.code .ln { display: block; padding: 0 14px 0 0; white-space: pre; }
+pre.code.wrap .ln { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 5.5em; text-indent: -5.5em; }
+pre.code .ln::before {
+  counter-increment: ln; content: counter(ln); display: inline-block; width: 4.5em; padding-right: 1em; text-align: right;
+  color: var(--muted); opacity: .6; user-select: none; text-indent: 0;
+}
+pre.code .ln:hover { background: var(--surface-2); }
+pre.code .tag { color: var(--accent); font-weight: 600; }
+.src-body.hex pre.code .ln::before { content: none; }
+.src-body.hex pre.code .ln { padding-left: 14px; }
+.signed { display: inline-block; font-size: 11px; line-height: 16px; padding: 0 6px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); }

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home</title>
+  <%- include('fiori-head.ejs') %>
+  <%- ctx.resolve('app.css', { mode: 'style' }) %>
+  <style>
+    /* the "Onboard your agent" pill: a rounded button that copies the prompt */
+    .h-onboard { display: flex; justify-content: center; margin: 8px 0 20px; }
+    .h-pill {
+      display: inline-flex; align-items: center; gap: 10px; padding: 8px 18px; min-height: 40px;
+      border-radius: 999px; font-size: 14px; color: var(--sapTextColor);
+      background: var(--sapTile_Background, var(--surface)); border: 1px solid var(--sapField_BorderColor, var(--border));
+      box-shadow: var(--sapContent_Shadow0, none);
+    }
+    .h-pill:hover:not(:disabled) { border-color: var(--sapButton_Hover_BorderColor, var(--accent)); background: var(--sapTile_Hover_Background, var(--surface-2)); }
+    .h-pill i { font-size: 1rem; color: var(--sapContent_IconColor, var(--accent)); }
+    .h-pill .h-pill-ai { color: var(--sapAccentColor7, #d04343); }
+    /* the cards: a grid, each card a link to its page */
+    .h-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .h-card-link { text-decoration: none; color: inherit; display: block; height: 100%; }
+    .h-cards .fd-card { height: 100%; }
+    .h-card-text { padding: 0 16px 16px; color: var(--sapContent_LabelColor); }
+    .h-alert { padding: 0 16px 12px; }
+    .h-toast { position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%); z-index: 100; }
+  </style>
+</head>
+<body>
+  <%- include('nav.ejs', { active: 'home', email: data.email }) %>
+  <%# /app/home/: the onboarding pill and one card per page (data from ./index.ts) %>
+  <header class="top">
+    <h1>Home <span class="muted">Demo EdiOne: an EDI app for consultants</span></h1>
+  </header>
+  <main class="page">
+    <div class="h-onboard">
+      <button type="button" class="h-pill" id="h-onboard" title="Copies a prompt: paste it into your AI assistant (Claude, ChatGPT, …)">
+        <span>Onboard your agent to Demo EdiOne</span>
+        <i class="sap-icon--ai h-pill-ai" role="presentation"></i>
+        <i class="sap-icon--copy" role="presentation"></i>
+      </button>
+    </div>
+    <textarea id="h-prompt" hidden><%= data.prompt %></textarea>
+
+    <section class="h-cards" aria-label="Pages">
+      <% data.cards.forEach((c, i) => { %>
+        <a class="h-card-link" href="<%= c.href %>"<% if (c.newTab) { %> target="_blank" rel="noopener"<% } %>>
+          <div class="fd-card" role="region" aria-labelledby="h-card-<%= i %>">
+            <div class="fd-card__header fd-card__header--interactive" role="group" aria-roledescription="Card Header">
+              <div class="fd-card__header-main">
+                <div class="fd-card__header-main-container">
+                  <span class="fd-avatar fd-avatar--s fd-avatar--circle fd-avatar--accent-color-<%= (i % 10) + 1 %> fd-card__avatar" role="presentation">
+                    <i class="fd-avatar__icon sap-icon--<%= c.icon %>" role="presentation"></i>
+                  </span>
+                  <div class="fd-card__header-text">
+                    <div class="fd-card__title-area"><div class="fd-card__title" id="h-card-<%= i %>" role="heading" aria-level="3"><%= c.title %></div></div>
+                    <div class="fd-card__subtitle-area"><div class="fd-card__subtitle"><%= c.sub %></div></div>
+                  </div>
+                </div>
+                <% if (c.counter) { %><div class="fd-card__header-main-actions"><span class="fd-object-status fd-card__counter"><%= c.counter %></span></div><% } %>
+              </div>
+            </div>
+            <div class="fd-card__content">
+              <p class="h-card-text"><%= c.text %></p>
+              <% if (c.alert) { %><div class="h-alert"><span class="fd-object-status fd-object-status--negative"><i class="fd-object-status__icon sap-icon--error" role="presentation"></i><span class="fd-object-status__text"><%= c.alert %></span></span></div><% } %>
+            </div>
+          </div>
+        </a>
+      <% }) %>
+    </section>
+  </main>
+  <div class="fd-message-toast h-toast" role="alert" id="h-toast" hidden></div>
+  <script>
+    // the pill: copy the prompt, with this server's address in it
+    (() => {
+      const btn = document.getElementById("h-onboard")
+      const toast = document.getElementById("h-toast")
+      let timer = 0
+      const show = (text) => {
+        toast.textContent = text
+        toast.hidden = false
+        clearTimeout(timer)
+        timer = setTimeout(() => { toast.hidden = true }, 3000)
+      }
+      btn.addEventListener("click", async () => {
+        const text = document.getElementById("h-prompt").value.replaceAll("ORIGIN", location.origin)
+        try {
+          await navigator.clipboard.writeText(text)
+          show("Copied. Paste it into your AI assistant.")
+        } catch (_) {
+          show("The browser didn't allow copying.")
+        }
+      })
+    })()
+  </script>
+</body>
+</html>

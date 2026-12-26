@@ -1,0 +1,45 @@
+{
+  "name": "Sample: order JSON to UBL Order (basic profile)",
+  "sourceName": "order.schema.json",
+  "sourceRoot": "Order",
+  "destName": "UBL-Order-2.4.xsd",
+  "destRoot": "Order",
+  "rules": [
+    { "id": "customization", "target": "CustomizationID", "expr": "urn:edione.dev:ubl:order:basic:1.0" },
+    { "id": "profile", "target": "ProfileID", "expr": "urn:edione.dev:ubl:ordering:1.0" },
+    { "id": "number", "target": "ID", "expr": { "src": "number" } },
+    { "id": "date", "target": "IssueDate", "expr": { "src": "date" } },
+    { "id": "type", "target": "OrderTypeCode", "expr": "220" },
+    { "id": "currency", "target": "DocumentCurrencyCode", "expr": { "src": "currency" } },
+
+    { "id": "buyer-endpoint", "target": "BuyerCustomerParty/Party/EndpointID/#text", "expr": { "src": "buyer" } },
+    { "id": "buyer-endpoint-scheme", "target": "BuyerCustomerParty/Party/EndpointID/@schemeID", "expr": "0088" },
+    { "id": "buyer-gln", "target": "BuyerCustomerParty/Party/PartyIdentification/ID/#text", "expr": { "src": "buyer" } },
+    { "id": "buyer-gln-scheme", "target": "BuyerCustomerParty/Party/PartyIdentification/ID/@schemeID", "expr": "0088" },
+    { "id": "seller-endpoint", "target": "SellerSupplierParty/Party/EndpointID/#text", "expr": { "src": "supplier" } },
+    { "id": "seller-endpoint-scheme", "target": "SellerSupplierParty/Party/EndpointID/@schemeID", "expr": "0088" },
+    { "id": "seller-gln", "target": "SellerSupplierParty/Party/PartyIdentification/ID/#text", "expr": { "src": "supplier" } },
+    { "id": "seller-gln-scheme", "target": "SellerSupplierParty/Party/PartyIdentification/ID/@schemeID", "expr": "0088" },
+    { "id": "delivery-gln", "target": "Delivery/DeliveryLocation/ID/#text", "expr": { "src": "delivery" } },
+    { "id": "delivery-gln-scheme", "target": "Delivery/DeliveryLocation/ID/@schemeID", "expr": "0088" },
+
+    { "id": "total-lines", "target": "AnticipatedMonetaryTotal/LineExtensionAmount/#text",
+      "expr": { "fn": "sum", "args": [{ "map": "/lines", "expr": { "fn": "multiply", "args": [{ "src": "quantity" }, { "src": "price" }] } }] } },
+    { "id": "total-lines-currency", "target": "AnticipatedMonetaryTotal/LineExtensionAmount/@currencyID", "expr": { "src": "/currency" } },
+    { "id": "total-payable", "target": "AnticipatedMonetaryTotal/PayableAmount/#text",
+      "expr": { "fn": "sum", "args": [{ "map": "/lines", "expr": { "fn": "multiply", "args": [{ "src": "quantity" }, { "src": "price" }] } }] } },
+    { "id": "total-payable-currency", "target": "AnticipatedMonetaryTotal/PayableAmount/@currencyID", "expr": { "src": "/currency" } },
+
+    { "id": "lines", "target": "OrderLine", "forEach": "lines" },
+    { "id": "line-number", "target": "OrderLine/LineItem/ID", "expr": { "src": "number" } },
+    { "id": "line-quantity", "target": "OrderLine/LineItem/Quantity/#text", "expr": { "src": "quantity" } },
+    { "id": "line-unit", "target": "OrderLine/LineItem/Quantity/@unitCode", "expr": { "fn": "if", "args": [{ "fn": "equals", "args": [{ "src": "unit" }, "PCE"] }, "H87", { "src": "unit" }] } },
+    { "id": "line-amount", "target": "OrderLine/LineItem/LineExtensionAmount/#text", "expr": { "fn": "multiply", "args": [{ "src": "quantity" }, { "src": "price" }] } },
+    { "id": "line-amount-currency", "target": "OrderLine/LineItem/LineExtensionAmount/@currencyID", "expr": { "src": "/currency" } },
+    { "id": "line-price", "target": "OrderLine/LineItem/Price/PriceAmount/#text", "expr": { "src": "price" } },
+    { "id": "line-price-currency", "target": "OrderLine/LineItem/Price/PriceAmount/@currencyID", "expr": { "src": "/currency" } },
+    { "id": "line-item-name", "target": "OrderLine/LineItem/Item/Name", "expr": { "fn": "concat", "args": [" ", "Item", { "src": "item" }] } },
+    { "id": "line-gtin", "target": "OrderLine/LineItem/Item/StandardItemIdentification/ID/#text", "expr": { "src": "item" } },
+    { "id": "line-gtin-scheme", "target": "OrderLine/LineItem/Item/StandardItemIdentification/ID/@schemeID", "expr": "0160" }
+  ]
+}

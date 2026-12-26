@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AS2 monitor</title>
+  <%- include('fiori-head.ejs') %>
+  <%- ctx.resolve('app.css', { mode: 'style' }) %>
+  <%- ctx.resolve('fcl.css', { mode: 'style' }) %>
+  <%- ctx.resolve('as2.css', { mode: 'style' }) %>
+</head>
+<body>
+  <%- include('nav.ejs', { active: 'as2', email: ctx.data.user ? ctx.data.user.email() : '' }) %>
+  <%
+    // /app/as2/: the AS2 monitor. Read-only; superusers only (../+middleware.js). The list comes from
+    // api/messages (every 5 s while "Live" is on), one message from api/message, the file from /app/as2/payload/{id}.
+  %>
+  <header class="top">
+    <h1>AS2 monitor <span class="muted">messages in and out</span></h1>
+  </header>
+
+  <%# The SAP Flexible Column Layout, as on the Messages page: the list (begin column) and one message (mid
+      column). data-layout: one (only the list), begin (list wide), mid (message wide), full. as2.js sets it. %>
+  <main class="fd-flexible-column-layout fcl" id="fcl" data-layout="one">
+   <div class="fd-flexible-column-layout__column fcl-begin" id="col-list">
+    <%# The tabs and the filters stay at the top while the list scrolls (.list-head, ../_private/fcl.css) %>
+    <div class="list-head">
+    <%# SAP Icon Tab Bar, filter variant: "all" with the total, then one tab per status with its count %>
+    <nav class="fd-icon-tab-bar fd-icon-tab-bar--filter as2-tabs" aria-label="Status">
+      <ul role="tablist" class="fd-icon-tab-bar__header" id="chips"></ul>
+    </nav>
+
+    <section class="toolbar" aria-label="Filters">
+      <label class="live"><input type="checkbox" id="live"<%- ctx.data.guest ? '' : ' checked' %>> Live <span class="muted" id="updated"></span></label>
+      <select id="f-direction" aria-label="Direction">
+        <option value="">in and out</option>
+        <option value="in">← in</option>
+        <option value="out">→ out</option>
+      </select>
+      <input type="search" id="f-q" placeholder="Search: message ID, AS2 ID" size="30">
+      <button type="button" id="refresh">Refresh</button>
+      <span class="today muted" id="today"></span>
+    </section>
+    </div>
+    <details class="howto">
+      <summary>How to send a test</summary>
+      <p>AS2 URL: <code id="as2-url">/api/as2</code> · our certificate:
+        <a href="/api/as2/certificate/ACME-TEST"><code>/api/as2/certificate/ACME-TEST</code></a></p>
+      <p>With the local OpenAS2 (AZA-TEST → ACME-TEST): copy a file into
+        <code>as2client/openas2/data/outbox/ACME-TEST/</code>; it is sent within 5 seconds.</p>
+    </details>
+
+    <section class="list" aria-label="AS2 messages">
+      <table>
+        <thead>
+          <tr><th>Time</th><th>Dir.</th><th>Status</th><th>From → To</th><th>Partner</th><th>File</th><th class="r">Size</th><th>MDN</th></tr>
+        </thead>
+        <tbody id="rows"><tr><td colspan="8" class="muted">Loading…</td></tr></tbody>
+      </table>
+    </section>
+    <%# SAP Fiori Pagination (../_private/pager.js) %>
+    <div class="pager" id="pager" hidden></div>
+   </div>
+   <div class="fd-flexible-column-layout__separator fcl-sep">
+     <button type="button" class="fd-button fd-button--transparent fd-flexible-column-layout__button" id="fcl-toggle" aria-label="Make the message wider" title="Make the message wider">
+       <i class="sap-icon--slim-arrow-left" role="presentation"></i>
+     </button>
+   </div>
+   <div class="fd-flexible-column-layout__column fcl-mid" id="col-detail">
+     <aside class="detail obj-page" id="detail" aria-label="AS2 message"></aside>
+   </div>
+  </main>
+
+  <dialog id="source" class="source" aria-labelledby="src-title">
+    <header class="src-head">
+      <div class="titles">
+        <h2 id="src-title">Source</h2>
+        <span class="muted" id="src-meta"></span>
+      </div>
+      <div class="seg" role="group" aria-label="View">
+        <button type="button" data-mode="segments" aria-pressed="true">Segments</button>
+        <button type="button" data-mode="raw" aria-pressed="false">As it came</button>
+        <button type="button" data-mode="hex" aria-pressed="false">Hex</button>
+      </div>
+      <button type="button" id="src-copy">Copy</button>
+      <a class="button" id="src-download" href="#">Download</a>
+      <button type="button" id="src-close" aria-label="Close">✕</button>
+    </header>
+    <div class="src-body" id="src-body"></div>
+  </dialog>
+  <%- ctx.resolve('pager.js', { mode: 'script' }) %>
+  <%- ctx.resolve('as2.js', { mode: 'script' }) %>
+</body>
+</html>

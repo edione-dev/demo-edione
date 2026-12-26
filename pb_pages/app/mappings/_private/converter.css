@@ -1,0 +1,256 @@
+/* /app/mappings: the page's layout. The controls are Fiori (fundamental-styles: fd-button, fd-input, fd-textarea,
+   fd-icon-tab-bar, fd-table--tree); this file only places them, light and dark */
+:root {
+  /* The SAP Horizon theme (light or dark, from /fiori/, see _private/fiori-head.ejs). Our short names point to the
+     SAP tokens, so every page follows the theme. The values after the comma are only used if /fiori/ didn't load. */
+  --bg: var(--sapBackgroundColor, #f5f6f7);
+  --surface: var(--sapGroup_ContentBackground, #fff);
+  --surface-2: var(--sapList_Hover_Background, #eaecee);
+  --text: var(--sapTextColor, #131e29);
+  --muted: var(--sapContent_LabelColor, #556b82);
+  --border: var(--sapGroup_ContentBorderColor, #d9d9d9);
+  --accent: var(--sapLinkColor, #0064d9);
+  --accent-soft: var(--sapList_SelectionBackgroundColor, #ebf8ff);
+  --on-accent: var(--sapButton_Emphasized_TextColor, #fff);
+  --danger: var(--sapNegativeTextColor, #aa0808);
+  --danger-soft: var(--sapErrorBackground, #ffeaf4);
+  --warn: var(--sapCriticalTextColor, #b44f00);
+  --warn-soft: var(--sapWarningBackground, #fff8d6);
+  --mono: var(--sapContent_MonospaceFontFamily, ui-monospace, "SF Mono", Menlo, Consolas, monospace);
+  --font: var(--sapFontFamily, system-ui, -apple-system, "Segoe UI", sans-serif);
+  --tag: var(--sapIndicationColor_7, #5d36ff);
+  --match: var(--sapWarningBackground, #fff8d6);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0; display: flex; flex-direction: column; background: var(--bg); color: var(--text);
+  font: 13px/1.45 var(--font);
+}
+/* the native checkboxes in Fiori's selection colour (fd.css has no checkbox yet) */
+input[type="checkbox"] { accent-color: var(--sapSelectedColor, var(--accent)); margin: 0; }
+.fd-input[type="search"] { min-width: 0; }
+/* native dropdowns (fundamental-styles' select is a popover, not a <select>): Fiori's field colours and height */
+select {
+  font: inherit; font-size: var(--sapFontSize, 14px); color: var(--sapField_TextColor); background: var(--sapField_Background);
+  border: var(--sapField_BorderWidth, 1px) solid var(--sapField_BorderColor); border-radius: var(--sapField_BorderCornerRadius, 4px);
+  height: var(--sapElement_Compact_Height, 26px); padding: 0 4px; max-width: 100%;
+}
+select:hover { background: var(--sapField_Hover_Background); border-color: var(--sapField_Hover_BorderColor); }
+select:focus { outline: var(--sapContent_FocusWidth, 1px) var(--sapContent_FocusStyle, dotted) var(--sapContent_FocusColor); outline-offset: 1px; }
+a { color: var(--accent); }
+.muted { color: var(--muted); }
+
+.top { display: flex; align-items: baseline; gap: 16px; padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.top h1 { margin: 0; }
+.top h1 .muted { font-weight: 400; margin-left: 6px; }
+.step { margin-left: auto; }
+
+/* the mapping bar */
+.mapbar { height: auto; min-height: var(--sapElement_Compact_Height, 2rem); display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--border); background: var(--surface); flex-wrap: wrap; }
+.mapbar label { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.mapbar #map-list { max-width: 32ch; font-weight: 400; }
+.mapbar #map-name { width: 22ch; }
+.mapbar #map-note { width: 28ch; }
+/* versions: the list, the mode badge, read-only */
+.versions-wrap { position: relative; }
+.versions-panel {
+  position: absolute; top: calc(100% + 4px); left: 0; z-index: 20; width: min(640px, 90vw); max-height: 360px; overflow: auto;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / .25); padding: 4px;
+}
+.version-row { display: grid; grid-template-columns: 52px 72px 1fr auto; gap: 8px; align-items: center; padding: 5px 8px; border-radius: 6px; font-size: 12.5px; }
+.version-row.current { background: var(--accent-soft); }
+.version-row .meta { color: var(--muted); font-size: 11.5px; }
+.version-row .comment { overflow-wrap: anywhere; }
+.badge-active { color: var(--accent); font-weight: 700; }
+.map-mode { font-size: 12.5px; padding: 2px 8px; border-radius: 10px; background: var(--surface-2); }
+.map-mode.editing { background: var(--accent-soft); color: var(--accent); }
+.map-mode.locked { background: var(--warn-soft); color: var(--warn); }
+#map-confirm { display: inline-flex; gap: 6px; align-items: center; }
+/* read-only: a mapping someone else edits, or one you haven't clicked Edit on */
+body.readonly .rule-foot, body.readonly .rule-head .danger, body.readonly #d-const-box, body.readonly #d-add,
+body.readonly .finding-acts, body.readonly .pipe-foot, body.readonly .pipe-step-head button, body.readonly .pipe-chain > button,
+body.readonly #xsd-upload, body.readonly #map-save, body.readonly #map-undo, body.readonly #map-note { display: none !important; }
+body.readonly .pipe-fields input { pointer-events: none; }
+.warn-text { color: var(--warn); }
+.error-text { color: var(--danger); }
+.ok-text { color: var(--accent); }
+.check { display: inline-flex; align-items: center; gap: 4px; }
+
+/* left: source, middle: the lines, right: destination */
+.panes { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 64px 1fr; padding: 12px; }
+@media (max-width: 900px) { .panes { grid-template-columns: 1fr !important; } .links-col, .links, .splitter { display: none; } }
+
+/* drag handles, as in the hooks debugger: between the trees, and above the bottom panel */
+.splitter { position: absolute; top: 12px; bottom: 12px; width: 9px; cursor: col-resize; z-index: 3; touch-action: none; }
+.splitter::after { content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 1px; background: transparent; transition: background .15s; }
+.hsplitter { flex: none; height: 7px; margin-bottom: -4px; position: relative; z-index: 3; cursor: row-resize; touch-action: none; }
+.hsplitter::after { content: ""; position: absolute; left: 0; right: 0; top: 3px; height: 1px; background: transparent; transition: background .15s; }
+.splitter:hover::after, .splitter.dragging::after { background: var(--accent); width: 2px; left: 3.5px; }
+.hsplitter:hover::after, .hsplitter.dragging::after { background: var(--accent); height: 2px; top: 2.5px; }
+body.resizing { user-select: none; }
+body.resizing-x { cursor: col-resize; }
+body.resizing-y { cursor: row-resize; }
+body.resizing .pane, body.resizing .details { pointer-events: none; }
+.links { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.links .link { fill: none; stroke: var(--accent); stroke-width: 1.5; opacity: .75; }
+.links .link.loop { stroke: var(--tag); }
+.links .link.dashed { stroke-dasharray: 6 3; opacity: .5; }
+.links .link.sel { stroke-width: 3; opacity: 1; }
+.links .hit { fill: none; stroke: transparent; stroke-width: 10; pointer-events: stroke; cursor: pointer; }
+.links .fx { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; pointer-events: all; cursor: pointer; }
+.links .fx.sel { stroke-width: 3; }
+.links .fx-text { font: 600 8px system-ui, sans-serif; fill: var(--accent); text-anchor: middle; pointer-events: none; }
+/* A4: "!" = the design-time checks found something (orange), on the arc, the row and in the details */
+.links .fx.warn { stroke: var(--warn); fill: var(--warn-soft); }
+.links .fx-text.warn { fill: var(--warn); font-size: 10px; font-weight: 800; }
+.finding-mark {
+  display: inline-block; width: 14px; height: 14px; margin-left: 5px; border-radius: 50%; background: var(--warn-soft);
+  color: var(--warn); font: 800 10px/14px system-ui, sans-serif; text-align: center; vertical-align: 1px;
+}
+.findings-count { color: var(--warn); border-color: var(--warn); background: var(--warn-soft); padding: 1px 8px; }
+.findings { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
+.finding { background: var(--warn-soft); border-radius: 6px; padding: 6px 8px; font-size: 12.5px; }
+.finding > .finding-mark { margin: 0 6px 0 0; }
+.finding-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.finding-acts input { width: 16ch; }
+.accepted { font-size: 12px; margin-bottom: 6px; }
+.pane {
+  min-width: 0; min-height: 0; display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+}
+.pane-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.pane-head h2 { margin: 0 6px 0 0; font-size: 14px; }
+#xsd-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40ch; }
+/* a narrow tree (a third of the width on v1) wraps the row: every item stays whole, the search takes what is left */
+.tools { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+.tools > * { flex-shrink: 0; white-space: nowrap; }
+.tools input[type="search"] { flex: 1 1 8rem; min-width: 8rem; max-width: 280px; }
+.tools [data-count] { margin-left: auto; }
+
+.msg { margin: 8px 12px; padding: 6px 10px; border-radius: 6px; }
+.msg.error { background: var(--danger-soft); color: var(--danger); }
+.msg.warn { background: var(--warn-soft); color: var(--warn); }
+.empty { padding: 24px 16px; }
+.empty p { margin: 0 0 8px; }
+
+/* the tree table: a Fiori tree table (fd-table--tree, tree.js), condensed rows (1.5rem, Fiori's condensed density)
+   so many rows fit; the header stays on top while the tree scrolls */
+.tree-wrap { flex: 1; min-height: 0; overflow: auto; }
+.fd-table.tree { --fdTable_Cell_Height: 1.5rem; --fdTable_Header_Cell_Height: 2rem; }
+.fd-table.tree .fd-table__header .fd-table__cell { position: sticky; top: 0; z-index: 1; white-space: nowrap; }
+.fd-table.tree .fd-table__cell { white-space: nowrap; }
+.fd-table.tree .fd-table__expand { border: 0; background: none; padding: 0; cursor: pointer; height: var(--fdTable_Cell_Height); }
+td.col-occ, td.col-pos, td.col-format, td.col-details { font-family: var(--sapFontFamily, inherit); color: var(--sapContent_LabelColor); }
+td.col-type { color: var(--sapContent_LabelColor); }
+td.col-details { max-width: 26ch; overflow: hidden; text-overflow: ellipsis; }
+td.col-doc, td.col-desc { color: var(--sapContent_LabelColor); min-width: 16ch; }
+.badge {
+  display: inline-block; min-width: 22px; margin: 0 6px 0 2px; padding: 0 4px; border-radius: 4px; font-size: 10px;
+  line-height: 16px; text-align: center; font-weight: 600; background: var(--surface-2); color: var(--muted);
+}
+.b-element, .b-segment { background: var(--accent-soft); color: var(--accent); }
+.b-attribute, .b-composite { background: var(--warn-soft); color: var(--warn); }
+.b-choice, .b-group { background: color-mix(in srgb, var(--tag) 15%, transparent); color: var(--tag); }
+
+/* rows: search hits, draggable source fields, used ones, mapped targets, the selection, drop targets while dragging
+   (the colours: Fiori's list colours) */
+.fd-table.tree .fd-table__row.hit .fd-table__cell { background: var(--match); }
+tr.draggable td.col-name .name { cursor: grab; }
+tr.used td.col-name .name { font-weight: 700; }
+tr.used td.col-name .name::after, tr.mapped td.col-name .name::after { content: " ●"; color: var(--sapPositiveElementColor, var(--accent)); font-size: 9px; }
+/* the ORDERS tree: mandatory (M) nodes in bold; a red dot on the ones the mapping still has to fill */
+td.col-status, td.col-max { text-align: center; }
+td.col-max { text-align: right; }
+tr.mandatory td.col-name .name, tr.mandatory td.col-status { font-weight: 700; color: var(--sapTextColor); }
+tr.missing td.col-name .name::after { content: " ●"; color: var(--sapNegativeElementColor, var(--danger)); font-size: 9px; }
+tr.auto td { color: var(--sapContent_LabelColor, var(--muted)); font-style: italic; }
+tr.auto td.col-name .name, tr.auto td.col-status { font-weight: 400; color: var(--sapContent_LabelColor, var(--muted)); }
+.auto-tag { margin-left: 6px; padding: 0 5px; border-radius: 8px; font: 600 10px system-ui, sans-serif; font-style: normal; color: var(--sapInformativeTextColor, var(--accent)); border: 1px solid currentColor; }
+tr.missing td.col-status { color: var(--sapNegativeTextColor, var(--danger)); }
+.fd-table.tree .fd-table__row.selected .fd-table__cell { background: var(--sapList_SelectionBackgroundColor); }
+.fd-table.tree .fd-table__row.drop-ok .fd-table__cell { background: var(--sapList_SelectionBackgroundColor); box-shadow: inset 0 2px 0 var(--sapSelectedColor), inset 0 -2px 0 var(--sapSelectedColor); }
+.fd-table.tree .fd-table__row.drop-no .fd-table__cell { background: var(--sapErrorBackground); cursor: no-drop; }
+
+/* the details panel: the selected node and its rules */
+.details { height: var(--details-h, 220px); flex: none; overflow: auto; border-top: 1px solid var(--border); background: var(--surface); padding: 10px 16px; }
+.details-empty { max-width: 90ch; }
+.details-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.details-head .spacer, .rule-head .spacer { flex: 1; }
+#d-const { width: 18ch; }
+.mono { font-family: var(--mono); }
+#d-rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 10px; }
+.rule { border: 1px solid var(--border); border-radius: 8px; padding: 8px; background: var(--bg); }
+.rule.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.rule-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.rule-head .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.rule textarea { width: 100%; resize: vertical; font-size: 12px; background: var(--surface); }
+.rule-foot { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+
+/* the bottom panel's tabs: Rule / Simulate (taller while simulating) */
+body.simulating .details { height: var(--sim-h, 46vh); }
+.details { display: flex; flex-direction: column; padding-top: 0; }
+/* the tab bars (Fiori Icon Tab Bar): only their place here */
+.dtabs { margin: -10px -16px 8px; flex: none; }
+.otabs { margin: 0 0 6px; flex: none; }
+#tab-rule, #tab-sim { min-height: 0; flex: 1; overflow: auto; }
+#tab-sim { display: flex; flex-direction: column; overflow: hidden; }
+#tab-sim[hidden] { display: none !important; }
+.sim-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; flex: none; }
+.sim-bar label { display: inline-flex; align-items: center; gap: 4px; }
+.sim-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(260px, 2fr) 3fr; gap: 10px; }
+#sim-input { width: 100%; height: 100%; resize: none; font-size: 12px; background: var(--bg); }
+.sim-out { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.sim-out .out { flex: 1; min-height: 0; overflow: auto; margin: 0; border: 1px solid var(--border); border-radius: 6px; padding: 8px; background: var(--bg); font-size: 12px; }
+pre.out { white-space: pre; }
+.out-bar { display: flex; gap: 6px; margin-bottom: 6px; }
+pre.edi { margin: 0; white-space: pre; }
+.seg-tag { color: var(--tag); font-weight: 700; }
+ul.problems { margin: 0; padding-left: 18px; }
+ul.problems li { margin: 2px 0; }
+.linkish { border: 0; background: none; padding: 0; cursor: pointer; font: inherit; }
+table.trace { border-collapse: collapse; width: 100%; }
+table.trace th { text-align: left; position: sticky; top: -8px; background: var(--surface-2); padding: 3px 6px; }
+table.trace td { padding: 2px 6px; border-bottom: 1px solid var(--surface-2); vertical-align: top; max-width: 40ch; overflow-wrap: anywhere; }
+
+/* A2: the pipeline editor in a rule's card */
+.pipe { margin: 4px 0 6px; font-size: 12.5px; }
+.pipe-sample { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+.pipe-sample input { flex: 1; min-width: 12ch; }
+.pipe-chain { border-left: 2px solid var(--accent); margin-left: 6px; padding-left: 10px; display: flex; flex-direction: column; gap: 6px; }
+.pipe-start, .pipe-end { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.pipe-dot { color: var(--accent); margin-left: -17px; width: 12px; text-align: center; }
+.pipe-step { border: 1px solid var(--border); border-radius: 6px; padding: 5px 7px; background: var(--surface); }
+.pipe-step-head { display: flex; align-items: center; gap: 6px; }
+.pipe-step-head button { padding: 0 6px; }
+.pipe-step-head .spacer { flex: 1; }
+.pipe-n { display: inline-block; min-width: 16px; text-align: center; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-size: 10.5px; font-weight: 700; }
+.pipe-desc { font-size: 11.5px; margin: 2px 0 4px; }
+.pipe-fields { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 3px; }
+.pipe-fields label { display: flex; align-items: center; gap: 4px; }
+.pipe-fields input { width: 12ch; }
+.pipe-result { display: block; font-size: 11.5px; overflow-wrap: anywhere; }
+.pipe-start .pipe-result { display: inline; margin-left: 6px; }
+.pipe-check { width: 100%; font-size: 12px; }
+.pipe-foot { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.pipe-picker { border: 1px solid var(--accent); border-radius: 6px; padding: 6px; background: var(--surface); }
+.pipe-picker-head { display: flex; gap: 6px; margin-bottom: 4px; }
+.pipe-picker-head input { flex: 1; }
+.pipe-picker-list { max-height: 220px; overflow: auto; display: flex; flex-direction: column; gap: 6px; }
+.pipe-group { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+.pipe-group-name { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.pipe-fn { text-align: left; width: 100%; border: 0; border-radius: 4px; background: none; color: inherit; padding: 2px 4px; font: inherit; font-size: 12px; cursor: pointer; }
+.pipe-fn:hover { background: var(--accent-soft); }
+.pipe-ex { display: block; font-size: 11px; color: var(--tag); }
+.rule-json { margin-top: 4px; }
+
+
+/* the structures catalog: an SAP Select Dialog (editor.ejs #cat-dialog, converter.js pickFromCatalog) */
+#cat-dialog { z-index: 1000; }
+#cat-dialog .cat-content { width: min(36rem, 92vw); height: min(40rem, 80vh); }
+#cat-dialog .fd-bar__middle { display: flex; gap: 8px; width: 100%; }
+#cat-dialog .cat-search { flex: 1; }
+#cat-dialog #cat-list .fd-list__item { cursor: pointer; justify-content: space-between; }
+#cat-dialog #cat-list .cat-current .fd-list__title { font-weight: bold; }
+#cat-dialog .cat-empty { padding: 1rem; }

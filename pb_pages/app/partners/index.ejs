@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= data.flow && data.flow.name ? data.flow.name + ' · ' : '' %><%= data.partner ? data.partner.name + ' · ' : data.mode === 'new' ? 'New partner · ' : '' %>Partners</title>
+  <%- include('fiori-head.ejs') %>
+  <%- ctx.resolve('app.css', { mode: 'style' }) %>
+  <%- ctx.resolve('fcl.css', { mode: 'style' }) %>
+  <%- ctx.resolve('partners.css', { mode: 'style' }) %>
+</head>
+<body>
+  <%- include('nav.ejs', { active: 'partners', email: data.email }) %>
+  <%#
+    /app: the Partners page, an SAP Flexible Column Layout (data from ./index.ts).
+    Column 1: the partners (SAP Object List). Column 2: one partner (SAP Dynamic Page header + its code flows), or
+    its form (edit, new). Column 3: one of its flows (read-only). The URL says what is open: ?partner=<id>,
+    &mode=edit, ?mode=new, &flow=<partner>/<name>. Saving goes through
+    ./api/partner (_private/partners.js), then the page loads again.
+    Each column is a fragment in _private/ (col-partners, col-partner, col-flow). data.active (index.ts) is the active
+    column: the rightmost open one. Only its actions are enabled; the columns left of it are shown with their actions
+    disabled (navigation stays), and column 1 is fully locked while column 2 is a form (data.locked).
+  %>
+  <%
+    const p = data.partner
+    const open = !!data.mode
+    const link = (id, mode) => '/app/partners/?partner=' + encodeURIComponent(id) + (mode ? '&mode=' + mode : '')
+    const problems = (x) => x.flows.filter((f) => f.error).length
+    const status = (state, text, icon, large) =>
+      `<span class="fd-object-status fd-object-status--${state}${large ? ' fd-object-status--large fd-facet__object-status' : ''}">` +
+      (icon ? `<i class="fd-object-status__icon sap-icon--${icon}" role="presentation"></i>` : '') +
+      `<span class="fd-object-status__text${large ? ' fd-facet__object-status-text' : ''}">${text}</span></span>`
+    const partnerStatus = (x, large) => !x.active ? status('neutral', 'Inactive', 'locked', large)
+      : problems(x) ? status('critical', problems(x) === 1 ? '1 problem' : problems(x) + ' problems', 'alert', large)
+      : status('positive', 'Active', 'sys-enter-2', large)
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+    // an action: enabled only in the active column (`on`). A disabled <button> gets `disabled`; a link-button loses its
+    // href and gets SAP's is-disabled (fd.css) and aria-disabled.
+    const iconBtn = (id, icon, label, cls, on = true) =>
+      `<button type="button" class="fd-button fd-button--transparent ${cls || ''}" id="${id}" title="${label}" aria-label="${label}"${on ? '' : ' disabled'}><i class="sap-icon--${icon}" role="presentation"></i></button>`
+    const off = (on) => on ? '' : ' disabled'
+    const linkBtn = (on, href, cls, inner, attrs = '') => on
+      ? `<a class="fd-button ${cls}" href="${esc(href)}"${attrs}>${inner}</a>`
+      : `<a class="fd-button ${cls} is-disabled" role="link" aria-disabled="true"${attrs}>${inner}</a>`
+    const ui = { p, link, problems, status, partnerStatus, esc, iconBtn, off, linkBtn }
+  %>
+  <header class="top">
+    <h1>Partners <span class="muted">trading partners, their flows and mappings</span></h1>
+  </header>
+
+  <main class="fd-flexible-column-layout fcl" id="fcl" data-layout="<%= data.flow ? 'end' : !open ? 'one' : data.mode === 'view' ? 'begin' : 'mid' %>" data-key="ams.fcl.partners">
+    <%# the layout chosen last time, before the page paints: with two columns list wide or partner wide (key), with
+        three columns flow wide or partner wide (key + ".3") %>
+    <script>
+      (() => {
+        const f = document.getElementById("fcl")
+        if (f.dataset.layout === "begin" && localStorage.getItem(f.dataset.key) === "mid") f.dataset.layout = "mid"
+        if (f.dataset.layout === "end" && localStorage.getItem(f.dataset.key + ".3") === "mid3") f.dataset.layout = "mid3"
+      })()
+    </script>
+
+    <%# ---- Column 1: the partners ---- %>
+    <%- include('col-partners.ejs', { data, ui, enabled: data.active === 'begin', locked: data.locked }) %>
+
+    <div class="fd-flexible-column-layout__separator fcl-sep">
+      <button type="button" class="fd-button fd-button--transparent fd-flexible-column-layout__button" id="fcl-toggle" aria-label="Make the partner wider" title="Make the partner wider">
+        <i class="sap-icon--slim-arrow-left" role="presentation"></i>
+      </button>
+    </div>
+
+    <%# ---- Column 2: one partner, or its form ---- %>
+    <%- include('col-partner.ejs', { data, ui, enabled: data.active === 'mid' }) %>
+
+    <% if (data.flow) { %>
+      <div class="fd-flexible-column-layout__separator fcl-sep2">
+        <button type="button" class="fd-button fd-button--transparent fd-flexible-column-layout__button" id="fcl-toggle3" aria-label="Make the partner wider" title="Make the partner wider">
+          <i class="sap-icon--slim-arrow-left" role="presentation"></i>
+        </button>
+      </div>
+
+      <%# ---- Column 3: one of the partner's flows ---- %>
+      <%- include('col-flow.ejs', { data, ui }) %>
+    <% } %>
+  </main>
+
+  <%# The SAP message box for Deactivate (filled by partners.js) %>
+  <div class="fd-message-box fd-message-box--warning p-box" id="p-box" role="alertdialog" aria-modal="true" aria-labelledby="p-box-title" aria-describedby="p-box-text" tabindex="-1">
+    <div class="fd-message-box__content">
+      <header class="fd-bar fd-bar--header fd-message-box__header">
+        <div class="fd-bar__left">
+          <div class="fd-bar__element"><i class="sap-icon--message-warning fd-message-box__icon" role="presentation"></i></div>
+          <div class="fd-bar__element"><h1 class="fd-title fd-title--h5" id="p-box-title">Deactivate the partner?</h1></div>
+        </div>
+      </header>
+      <section class="fd-message-box__body" id="p-box-text"></section>
+      <footer class="fd-bar fd-bar--footer fd-message-box__footer">
+        <div class="fd-bar__right">
+          <div class="fd-bar__element"><button type="button" class="fd-button fd-button--emphasized fd-message-box__decisive-button" id="p-box-ok">Deactivate</button></div>
+          <div class="fd-bar__element"><button type="button" class="fd-button fd-button--transparent fd-message-box__decisive-button" id="p-box-cancel">Cancel</button></div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <%- ctx.resolve('partners.js', { mode: 'script' }) %>
+</body>
+</html>

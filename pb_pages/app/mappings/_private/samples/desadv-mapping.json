@@ -1,0 +1,23 @@
+{
+  "name": "Sample: desadv.edi to despatch.xml",
+  "description": "Order to cash, step 2: the supplier's despatch advice (DESADV D.96A) as a simple XML. One Package for each outer package (SG10[CPS.7075=3]), with its label number (GIN+BJ) and its lines.",
+  "note": "First version: header, packages with their label number, lines with the quantity sent",
+  "sourceMessage": "DESADV_D96A",
+  "destName": "despatch.xsd",
+  "destRoot": "Despatch",
+  "rules": [
+    {"id": "n", "target": "Number", "expr": {"src": "BGM.1004"}},
+    {"id": "d", "target": "Date", "expr": {"fn": "formatDate", "args": [{"src": "DTM[C507.2005=137].C507.2380"}, "yyyyMMdd", "yyyy-MM-dd"]}},
+    {"id": "o", "target": "Order", "expr": {"src": "SG1[RFF.C506.1153=ON].RFF.C506.1154"}},
+    {"id": "b", "target": "Buyer", "expr": {"src": "SG2[NAD.3035=BY].NAD.C082.3039"}},
+    {"id": "s", "target": "Supplier", "expr": {"src": "SG2[NAD.3035=SU].NAD.C082.3039"}},
+    {"id": "dp", "target": "Delivery", "expr": {"src": "SG2[NAD.3035=DP].NAD.C082.3039"}},
+    {"id": "pack", "target": "Packages/Package", "forEach": "SG10[CPS.7075=3][]"},
+    {"id": "sscc", "target": "Packages/Package/Sscc", "expr": {"src": "SG11[PAC.7224=1].SG13[PCI.4233=33E].SG14[GIN.7405=BJ].GIN.C208.7402"}},
+    {"id": "line", "target": "Packages/Package/Line", "forEach": "SG15"},
+    {"id": "nr", "target": "Packages/Package/Line/@number", "expr": {"src": "LIN.1082"}},
+    {"id": "item", "target": "Packages/Package/Line/Item", "expr": {"src": "LIN.C212.7140"}},
+    {"id": "unit", "target": "Packages/Package/Line/Quantity/@unit", "expr": {"src": "QTY[C186.6063=12].C186.6411"}},
+    {"id": "qty", "target": "Packages/Package/Line/Quantity/#text", "expr": {"src": "QTY[C186.6063=12].C186.6060"}}
+  ]
+}

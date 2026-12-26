@@ -1,0 +1,12 @@
+{
+  "number": "PO-4711",
+  "date": "2026-11-14",
+  "currency": "EUR",
+  "buyer": "4012345000009",
+  "supplier": "4098765000006",
+  "delivery": "4012345000016",
+  "lines": [
+    { "number": 1, "item": "4000862141404", "quantity": 10, "unit": "PCE", "price": 12.5 },
+    { "number": 2, "item": "4000862141411", "quantity": 3, "unit": "PCE", "price": 7.25 }
+  ]
+}

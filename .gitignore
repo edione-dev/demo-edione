@@ -1,0 +1,49 @@
+# Work notes and todo: kept out of git
+NOTES.md
+as2.md
+ai-tools.md
+endpoints.md
+converter.md
+p1-ph.md
+pricing.md
+publishing.md
+
+# Rust build output (31 MB): rebuilt by cargo
+wasm/edifact/target/
+
+# Local PocketOne state
+.pocketbase/
+
+# Written by PocketOne itself
+types.d.ts
+tsconfig.json
+wasm/as2spike/target/
+wasm/as2/target/
+
+# Local AS2 client (OpenAS2) with its test keys and data
+as2client/
+
+# Local HTTP test client: its keys for our endpoints
+httpclient/
+
+# Local database, cache and deploy state
+pb_data/
+pb_cache/
+.pocketone/
+
+# Claude Code: personal settings and working rules
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Downloaded files (UBL schemas, specs): read locally, never committed
+.downloads/
+
+# Local trials (harness code for third-party crates): not committed
+.trials/
+wasm/schematron/target/
+
+# Third-party validation rules (KoSIT/CEN/OpenPeppol): deployed, not committed until their licences are noted
+pb_hooks/data/schematron/*.xsl
+
+# EDIFACT directories (UN/CEFACT, own terms): made with tools/unece.cjs, for your own use
+pb_hooks/data/edifact/

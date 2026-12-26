@@ -1,0 +1,15 @@
+{
+  "debugger": "pocketone-hooks-debugger",
+  "version": 1,
+  "examples": [
+    { "name": "1 · List the notes", "method": "GET", "path": "/api/notes", "body": "", "superuser": true, "dry": true },
+    { "name": "2 · Create (dry run): nothing is saved", "method": "POST", "path": "/api/notes", "body": "{\"text\":\"hello from the debugger\"}", "superuser": true, "dry": true },
+    { "name": "3 · List again: the same total as in 1", "method": "GET", "path": "/api/notes", "body": "", "superuser": true, "dry": true },
+    { "name": "4 · Create for real: asks first", "method": "POST", "path": "/api/notes", "body": "{\"text\":\"a real note\"}", "superuser": true, "dry": false },
+    { "name": "5 · Change the newest (dry run)", "method": "PATCH", "path": "/api/notes/newest", "body": "{\"text\":\"changed in a dry run\"}", "superuser": true, "dry": true },
+    { "name": "6 · Delete all (dry run): all still there", "method": "DELETE", "path": "/api/notes", "body": "", "superuser": true, "dry": true },
+    { "name": "7 · Backup (dry run): the not-undone warning", "method": "POST", "path": "/api/notes/backup", "body": "", "superuser": true, "dry": true },
+    { "name": "8 · Without as superuser: 401", "method": "POST", "path": "/api/notes", "body": "{\"text\":\"no sign-in\"}", "superuser": false, "dry": true },
+    { "name": "9 · Delete the newest for real: asks first", "method": "DELETE", "path": "/api/notes/newest", "body": "", "superuser": true, "dry": false }
+  ]
+}

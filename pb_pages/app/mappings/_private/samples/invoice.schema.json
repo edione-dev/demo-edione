@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Invoice",
+  "description": "An invoice to a German public buyer, as a simple JSON message (made-up data). One VAT rate per invoice.",
+  "type": "object",
+  "required": ["number", "date", "currency", "leitwegId", "vatRate", "seller", "buyer", "lines"],
+  "properties": {
+    "number": { "type": "string", "minLength": 1, "maxLength": 35, "description": "Invoice number (BT-1)." },
+    "date": { "type": "string", "format": "date", "description": "Invoice date (BT-2)." },
+    "dueDate": { "type": "string", "format": "date", "description": "Payment due date (BT-9)." },
+    "deliveryDate": { "type": "string", "format": "date", "description": "When the goods or services were delivered (BT-72)." },
+    "currency": { "enum": ["EUR"], "description": "Invoice currency (BT-5)." },
+    "leitwegId": { "type": "string", "maxLength": 46, "description": "The buyer's Leitweg-ID (BT-10, buyer reference)." },
+    "orderNumber": { "type": "string", "maxLength": 35, "description": "The buyer's order number (BT-13)." },
+    "vatRate": { "type": "number", "minimum": 0, "maximum": 100, "description": "VAT rate in percent, for all lines." },
+    "seller": { "$ref": "#/$defs/Seller" },
+    "buyer": { "$ref": "#/$defs/Party" },
+    "paymentTerms": { "type": "string", "description": "Payment terms (BT-20)." },
+    "lines": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Line" } }
+  },
+  "$defs": {
+    "Party": {
+      "type": "object",
+      "required": ["name", "email", "city", "zip", "country"],
+      "properties": {
+        "name": { "type": "string", "description": "Legal name." },
+        "email": { "type": "string", "format": "email", "description": "Electronic address for e-invoices." },
+        "street": { "type": "string" },
+        "city": { "type": "string" },
+        "zip": { "type": "string" },
+        "country": { "type": "string", "pattern": "^[A-Z]{2}$", "description": "ISO 3166 country code." }
+      }
+    },
+    "Seller": {
+      "type": "object",
+      "required": ["name", "email", "city", "zip", "country", "vatId", "iban", "contact"],
+      "properties": {
+        "name": { "type": "string", "description": "Legal name." },
+        "email": { "type": "string", "format": "email", "description": "Electronic address for e-invoices." },
+        "street": { "type": "string" },
+        "city": { "type": "string" },
+        "zip": { "type": "string" },
+        "country": { "type": "string", "pattern": "^[A-Z]{2}$" },
+        "vatId": { "type": "string", "description": "VAT identifier (BT-31)." },
+        "iban": { "type": "string", "description": "Account for the payment (BT-84)." },
+        "contact": {
+          "type": "object",
+          "required": ["name", "phone", "email"],
+          "properties": { "name": { "type": "string" }, "phone": { "type": "string" }, "email": { "type": "string", "format": "email" } }
+        }
+      }
+    },
+    "Line": {
+      "type": "object",
+      "required": ["number", "description", "quantity", "unit", "price"],
+      "properties": {
+        "number": { "type": "integer", "minimum": 1 },
+        "description": { "type": "string", "description": "Item name (BT-153)." },
+        "quantity": { "type": "number" },
+        "unit": { "enum": ["C62", "HUR", "KGM", "MTR", "H87"], "description": "Unit of measure (UN/ECE Rec. 20)." },
+        "price": { "type": "number", "description": "Net unit price." }
+      }
+    }
+  }
+}

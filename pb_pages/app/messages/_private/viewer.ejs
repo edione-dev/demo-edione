@@ -1,0 +1,19 @@
+<%#
+  The Messages page's file viewer (../index.ejs): the input, the output, or both side by side, in a
+  <dialog>. messages.js fills it.
+%>
+  <dialog id="viewer" class="viewer" aria-labelledby="v-title">
+    <header class="v-head">
+      <div class="titles">
+        <h2 id="v-title">Files</h2>
+        <span class="muted" id="v-meta"></span>
+      </div>
+      <div class="seg" role="group" aria-label="Show">
+        <button type="button" data-view="input" aria-pressed="false">Input</button>
+        <button type="button" data-view="output" aria-pressed="false">Output</button>
+        <button type="button" data-view="both" aria-pressed="false">Side by side</button>
+      </div>
+      <button type="button" id="v-close" aria-label="Close">✕</button>
+    </header>
+    <div class="v-body" id="v-body"></div>
+  </dialog>

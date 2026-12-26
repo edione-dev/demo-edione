@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Messages</title>
+  <%- include('fiori-head.ejs') %>
+  <%- ctx.resolve('app.css', { mode: 'style' }) %>
+  <%- ctx.resolve('fcl.css', { mode: 'style' }) %>
+  <%- ctx.resolve('messages.css', { mode: 'style' }) %>
+</head>
+<body>
+  <%- include('nav.ejs', { active: 'messages', email: ctx.data.user ? ctx.data.user.email() : '' }) %>
+  <%
+    // /app/messages/: every business message (the messages table), sent and received, newest first. The app's
+    // home. Read-only; superusers only (../+middleware.js). The list comes from api/messages (every 10 s while "Live"
+    // is on), one message from api/message, the files from /app/messages/file/{id}/{input|output}. The columns and
+    // the file viewer are fragments in _private/ (col-list, col-message, viewer).
+  %>
+  <header class="top">
+    <h1>Messages <span class="muted">sent and received, newest first</span></h1>
+  </header>
+
+  <%# The SAP Flexible Column Layout: the list (begin column) and the message (mid column). data-layout: one (only
+      the list), begin (list wide, 67/33), mid (message wide, 33/67), full (only the message). messages.js sets it. %>
+  <main class="fd-flexible-column-layout fcl" id="fcl" data-layout="one">
+   <%# ---- Column 1: the status tabs, the filters, the list ---- %>
+   <%- include('col-list.ejs') %>
+   <div class="fd-flexible-column-layout__separator fcl-sep">
+     <button type="button" class="fd-button fd-button--transparent fd-flexible-column-layout__button" id="fcl-toggle" aria-label="Make the message wider" title="Make the message wider">
+       <i class="sap-icon--slim-arrow-left" role="presentation"></i>
+     </button>
+   </div>
+   <%# ---- Column 2: one message ---- %>
+   <%- include('col-message.ejs') %>
+  </main>
+  <%# The file viewer (a dialog) %>
+  <%- include('viewer.ejs') %>
+  <%- ctx.resolve('pager.js', { mode: 'script' }) %>
+  <%- ctx.resolve('messages.js', { mode: 'script' }) %>
+</body>
+</html>

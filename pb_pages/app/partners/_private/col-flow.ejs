@@ -1,0 +1,141 @@
+<%#
+  Column 3 of the Partners page (../index.ejs): one flow of the open partner (data.flow, from ../index.ts), read-only.
+  A flow is code (FLOWS.md): it is changed in its file, with an LLM. Shown: the steps (SAP Micro Process Flow), the
+  connectors, the tests (run after the page is shown: partners.js asks ./api/tests), the last messages (links to the monitor), and links into the debugger.
+  This column replaces the old Flows page (/app/flows/ now opens it here).
+%>
+<% const { p, link, status, esc } = ui %>
+<% const f = data.flow %>
+<% const msgStatus = { received: ['informative', 'Received'], delivered: ['positive', 'Delivered'], failed: ['negative', 'Failed'] } %>
+<% const back = link(p.id) + '&tab=flows' %>
+    <div class="fd-flexible-column-layout__column fcl-end" id="col-flow">
+      <article class="obj-page fw" aria-label="Flow">
+        <header class="fd-dynamic-page__header obj-header">
+          <div class="fd-dynamic-page__title-area">
+            <div class="fd-dynamic-page__main-container">
+              <div class="fd-dynamic-page__breadcrumb-title-container">
+                <div class="fd-dynamic-page__title-container">
+                  <a class="fd-button fd-button--transparent only-narrow" href="<%= back %>" title="Back to the partner" aria-label="Back to the partner"><i class="sap-icon--nav-back" role="presentation"></i></a>
+                  <h2 class="fd-title fd-dynamic-page__title"><%= f.error ? f.id : f.name %></h2>
+                  <div class="fd-dynamic-page__toolbar-container">
+                    <div role="toolbar" aria-label="Flow actions" class="fd-dynamic-page__toolbar fd-toolbar fd-toolbar--clear fd-toolbar--transparent">
+                      <a class="fd-button fd-button--transparent" href="<%= f.error ? f.debug : f.chainLine %>" target="_blank" rel="noopener" title="Open the flow's file in the debugger (a new tab)"><i class="sap-icon--wrench" role="presentation"></i><span class="fd-button__text">Debugger</span></a>
+                    </div>
+                    <div role="toolbar" aria-label="Layout" class="fd-dynamic-page__toolbar fd-dynamic-page__toolbar--actions fd-toolbar fd-toolbar--clear fd-toolbar--transparent">
+                      <button type="button" class="fd-button fd-button--transparent only-wide" id="f-full" title="Full screen" aria-label="Full screen"><i class="sap-icon--full-screen" role="presentation"></i></button>
+                      <a class="fd-button fd-button--transparent" href="<%= back %>" title="Close" aria-label="Close"><i class="sap-icon--decline" role="presentation"></i></a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="fd-dynamic-page__subtitle"><code><%= f.id %></code></div>
+          </div>
+          <% if (!f.error) { %>
+            <div class="fd-dynamic-page__collapsible-header-container">
+              <div class="fd-dynamic-page__collapsible-header" role="region" aria-label="Key facts">
+                <div class="fd-facet-group">
+                  <div class="fd-facet fd-facet--key-value" role="group">
+                    <div class="fd-title fd-title--h6 obj-facet-label">Environment</div>
+                    <%- f.test ? status('critical', 'Test', 'lab') : status('positive', 'Production', 'factory') %>
+                  </div>
+                  <div class="fd-facet fd-facet--key-value" role="group">
+                    <div class="fd-title fd-title--h6 obj-facet-label">Message</div>
+                    <span class="fd-text"><%= f.message || '–' %></span>
+                  </div>
+                  <div class="fd-facet fd-facet--key-value" role="group">
+                    <div class="fd-title fd-title--h6 obj-facet-label">Partner</div>
+                    <span class="fd-text"><%= p.name %></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% } %>
+        </header>
+
+        <% if (f.error) { %>
+          <div class="fd-message-strip fd-message-strip--error obj-error" role="note">
+            <span class="fd-message-strip__sr-only">Error</span>
+            <div class="fd-message-strip__icon-container" aria-hidden="true"><span class="sap-icon sap-icon--message-error" role="presentation"></span></div>
+            <p class="fd-message-strip__text">The file has an error: <%= f.error %></p>
+          </div>
+        <% } else { %>
+          <section class="obj-section" aria-label="Steps">
+            <h3>Steps</h3>
+            <div class="fd-micro-process-flow fw-mpf" role="list" aria-label="The flow's steps">
+              <div class="fd-micro-process-flow__overflow-container"><div class="fd-micro-process-flow__wrapper">
+                <% for (const st of f.steps) { %>
+                  <div class="fd-micro-process-flow__item fd-micro-process-flow__item--<%= st.state %>" role="listitem">
+                    <div class="fd-micro-process-flow__content"><div class="fd-micro-process-flow__content-wrapper">
+                      <div class="fd-micro-process-flow__icon-container" title="<%= st.label %>: <%= st.title %>"><i class="fd-micro-process-flow__icon sap-icon--<%= st.icon %>" role="presentation"></i></div>
+                    </div></div>
+                    <div class="fw-mpf-label"><b><%= st.label %></b><% if (st.debug) { %><a href="<%= st.debug %>" target="_blank" rel="noopener" title="<%= st.hint || 'Open this step in the debugger' %>"><%= st.title %></a><% } else { %><span class="muted"><%= st.title %></span><% } %></div>
+                    <% if (st !== f.steps[f.steps.length - 1]) { %><div class="fd-micro-process-flow__connector" aria-hidden="true"></div><% } %>
+                  </div>
+                <% } %>
+              </div></div>
+            </div>
+          </section>
+
+          <div class="fw-grid">
+            <section class="fw-box" aria-label="Connectors">
+              <h3>Connectors <span class="muted">(where the flow starts and where it ends)</span></h3>
+              <dl class="fw-lines"><% for (const [k, v, code] of f.trigger) { %><dt><%= k %></dt><dd><% if (code) { %><code><%= v %></code><% } else { %><%= v %><% } %></dd><% } %></dl>
+            </section>
+
+            <section class="fw-box" aria-label="Tests">
+              <h3>Tests <span class="muted"><%= data.guest ? '' : '(run now, like node tests/flows.cjs)' %></span></h3>
+              <% if (!f.testCount) { %><p class="muted">No tests in the file.</p><% } else if (data.guest) { %><p class="muted"><%= f.testCount %> in the file. They run here for signed-in users.</p><% } else { %>
+                <div id="fw-tests" data-flow="<%= f.id %>" aria-live="polite">
+                  <div class="fw-busy">
+                    <div class="fd-busy-indicator" role="progressbar" aria-hidden="false" aria-label="Running the tests"><div class="fd-busy-indicator__circle"></div><div class="fd-busy-indicator__circle"></div><div class="fd-busy-indicator__circle"></div></div>
+                    <span class="muted">Running <%= f.testCount === 1 ? 'the test' : 'the ' + f.testCount + ' tests' %>…</span>
+                  </div>
+                </div>
+              <% } %>
+            </section>
+
+            <% if (f.trial) { const t = f.trial; const q = (s) => "'" + String(s).replace(/'/g, "'\\''") + "'" %>
+            <section class="fw-box fw-wide" aria-label="Send a test">
+              <h3>Send a test <span class="muted">(only you see it, here and in Messages)</span></h3>
+              <p>Run this in a terminal, then reload this page. In Postman or another tool, add the header
+                <code><%= t.header %>: <%= t.key %></code>: it is your key in this demo, and it marks the message as yours.</p>
+              <%# partners.js puts the site's own address in place of ORIGIN and wires the button. email_off: Cloudflare would
+                  replace email addresses in the sample (its Email Obfuscation), and the command would be broken %>
+              <!--email_off--><pre class="fw-scroll fw-try" id="fw-try">curl -X <%= t.method %> ORIGIN<%= t.path %> -H '<%= t.header %>: <%= t.key %>' -H 'Content-Type: <%= t.type %>' --data-binary <% if (t.body.includes("'") && !/^EOF$/m.test(t.body)) { %>@- <<'EOF'
+<%= t.body.replace(/\n$/, '') %>
+EOF<% } else { %><%= q(t.body) %><% } %></pre><!--/email_off-->
+              <button type="button" class="fd-button fd-button--transparent" id="fw-try-copy">Copy</button>
+              <p class="muted fw-small">Send no real data: the operators of this demo can read it. Test messages are deleted after 30 days.</p>
+            </section>
+            <% } %>
+            <section class="fw-box fw-wide" aria-label="Last messages">
+              <h3>Last messages</h3>
+              <% if (!f.messages.length) { %><p class="muted">None yet.</p><% } else { %>
+                <div class="fw-scroll">
+                  <table class="fd-table fw-table">
+                    <thead class="fd-table__header"><tr class="fd-table__row">
+                      <th class="fd-table__cell" scope="col">When (UTC)</th><th class="fd-table__cell" scope="col">Status</th>
+                      <th class="fd-table__cell" scope="col">Size</th><th class="fd-table__cell" scope="col">End's answer</th><th class="fd-table__cell" scope="col">Error</th>
+                    </tr></thead>
+                    <tbody class="fd-table__body">
+                      <% for (const m of f.messages) { const s = msgStatus[m.status] || ['neutral', m.status] %>
+                        <tr class="fd-table__row">
+                          <td class="fd-table__cell"><a href="/app/messages/#<%= m.id %>"><%= m.created %></a></td>
+                          <td class="fd-table__cell"><%- status(s[0], s[1]) %></td>
+                          <td class="fd-table__cell"><%= m.size %> B</td>
+                          <td class="fd-table__cell"><%= m.responseStatus || '–' %></td>
+                          <td class="fd-table__cell"><%= m.error || '' %></td>
+                        </tr>
+                      <% } %>
+                    </tbody>
+                  </table>
+                </div>
+              <% } %>
+            </section>
+          </div>
+          <p class="muted fw-small fw-how">A change: ask your LLM, following <code>FLOWS.md</code>; then
+            <code>node tests/flows.cjs</code> and <code>ph deploy --restart</code>.</p>
+        <% } %>
+      </article>
+    </div>
