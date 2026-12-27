@@ -2,7 +2,8 @@
 
 Run by `pb_hooks/schematron.pb.wasm` (source `wasm/schematron`) through `/app/mappings/api/validate`.
 The `.xsl` files are third-party and **not in git** (`.gitignore`) until their licences are noted for the public
-repo; they are deployed with the app. To make them again (converter.md sections 20-23):
+repo; they are deployed with the app. `node tools/rules.cjs` gets all but
+the Peppol file. Where they come from:
 
 | file | from | licence |
 |---|---|---|

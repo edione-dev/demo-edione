@@ -37,7 +37,7 @@ one command ([EDIFACT directories](#edifact-directories)). XML and JSON mappings
 | `pb_migrations/` | the tables |
 | `wasm/` | the Rust sources of the WebAssembly programs |
 | `tests/` | tests for Node: `node tests/<name>.cjs` |
-| `tools/` | `setup.cjs`: your own copy ([INSTALL.md](INSTALL.md)); `unece.cjs`: gets an EDIFACT directory |
+| `tools/` | `setup.cjs`: your own copy ([INSTALL.md](INSTALL.md)); `unece.cjs`: gets an EDIFACT directory; `rules.cjs`: gets the validation rules |
 
 ## Run it
 
@@ -52,10 +52,8 @@ node tools/setup.cjs start     # then open the link it shows and create your acc
 AS2 and the validation need `node:wasi` and `Worker`, which PocketOne releases up to 0.0.1-alpha.17 don't have; the rest
 of the app runs without them. PocketHost has both.
 
-A new database has the partner AZA of the example flows, and the mappings of the EDIFACT ones; these also need the
-EDIFACT directory D.96A (see below). `invoice-xrechnung` needs more: its sample mapping
-(`pb_pages/app/mappings/_private/samples/`), saved on the Mappings page with the name and version that the flow file asks
-for, and the validation rules.
+A new database has the partner AZA of the example flows, and their mappings. The EDIFACT flows also need the EDIFACT
+directory D.96A, and `invoice-xrechnung` the validation rules (both below).
 
 The flows in `pb_hooks/flows/` are examples. Some have `auth: "none"`: anyone can call them. Remove them, or give them a
 role, before you use the app for real.
@@ -89,8 +87,9 @@ the app afterwards.
 
 ## Validation rules
 
-The Schematron rules of KoSIT, CEN and OpenPeppol aren't in the repository either.
-[`pb_hooks/data/schematron/README.md`](pb_hooks/data/schematron/README.md) says where they come from. A flow that
+The Schematron rules of KoSIT, CEN and OpenPeppol aren't in the repository either. `node tools/rules.cjs` gets those of
+KoSIT and CEN (XRechnung, EN 16931).
+[`pb_hooks/data/schematron/README.md`](pb_hooks/data/schematron/README.md) says where they all come from. A flow that
 validates refuses its messages when the rules are missing.
 
 ## Tests and builds

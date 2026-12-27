@@ -4,6 +4,8 @@
 //   node tools/setup.cjs local         on this computer: gets the tested PocketOne (P1_VERSION) into .p1/, makes the secrets
 //   node tools/setup.cjs start         starts it: http://127.0.0.1:8090 (--port 8091 for another port)
 //   node tools/setup.cjs pockethost    for your own PocketHost instance: makes the secrets and says what to do
+//   node tools/setup.cjs copy DATA_KEY          copies a secret to the clipboard, for the PocketHost dashboard
+//   node tools/setup.cjs copy AS2_MASTER_KEY
 //
 // It never shows the secrets: they are in the file secrets.env (git ignores it, a deploy doesn't send it). It creates no
 // account and asks for no password: you do that in the browser.
@@ -11,7 +13,7 @@
 const fs = require("fs")
 const path = require("path")
 const crypto = require("crypto")
-const { spawn } = require("child_process")
+const { spawn, spawnSync } = require("child_process")
 const p1 = require("./p1.cjs")
 
 const ROOT = path.join(__dirname, "..")
@@ -46,9 +48,24 @@ function makeSecrets(local) {
   console.log("✓ secrets.env made: two new secrets. Keep a copy in a safe place.")
 }
 
-function edifact() {
+// what the example flows need and this repository can't have
+function data() {
   if (fs.existsSync(path.join(ROOT, "pb_hooks", "data", "edifact", "D96A.json"))) console.log("✓ EDIFACT directory D.96A")
   else console.log("– no EDIFACT directory yet: the EDIFACT flows need it. Get it: node tools/unece.cjs D96A")
+  if (fs.existsSync(path.join(ROOT, "pb_hooks", "data", "schematron", "xrechnung-3.0.2-ubl.xsl"))) console.log("✓ validation rules (XRechnung, EN 16931)")
+  else console.log("– no validation rules yet: the invoice flow needs them. Get them: node tools/rules.cjs")
+}
+
+// a secret → the clipboard, never on the screen
+function copy(name) {
+  if (!NAMES.includes(name)) throw new Error("Which one? node tools/setup.cjs copy " + NAMES.join(" | "))
+  const value = readSecrets()[name]
+  if (!value) throw new Error("No " + name + " in secrets.env. First: node tools/setup.cjs pockethost")
+  const tools = process.platform === "darwin" ? [["pbcopy"]] : process.platform === "win32" ? [["clip"]] : [["wl-copy"], ["xclip", "-selection", "clipboard"], ["xsel", "-b", "-i"]]
+  for (const [cmd, ...args] of tools) {
+    if (spawnSync(cmd, args, { input: value, stdio: ["pipe", "ignore", "ignore"], timeout: 10e3 }).status === 0) return console.log("✓ " + name + " is in the clipboard. Paste it into the PocketHost dashboard, then copy something else.")
+  }
+  throw new Error("No clipboard program found. Open secrets.env in an editor and copy the value yourself.")
 }
 
 async function local() {
@@ -57,7 +74,7 @@ async function local() {
   await p1.download(version, path.join(ROOT, ".p1"))
   console.log("✓ PocketOne " + version + " in .p1/")
   makeSecrets(true)
-  edifact()
+  data()
   console.log("\nNext: node tools/setup.cjs start\nThe first time it shows a link: open it and create your account (a superuser). Then open http://127.0.0.1:8090/app/")
 }
 
@@ -76,14 +93,19 @@ async function start(args) {
 
 function pockethost() {
   makeSecrets(false)
-  edifact()
+  data()
   console.log(`
 Next (INSTALL.md, "On PocketHost"):
-1. In the PocketHost dashboard, open your instance → Secrets. Add DATA_KEY and AS2_MASTER_KEY: copy the values from
-   secrets.env yourself. Then power the instance off and on.
-2. pockethost link https://<your instance>.pockethost.io
-3. pockethost deploy --restart
-4. Open https://<your instance>.pockethost.io/app/`)
+1. In the PocketHost dashboard, open your instance → Secrets. Add DATA_KEY and AS2_MASTER_KEY. This copies a value
+   without showing it: node tools/setup.cjs copy DATA_KEY (then: copy AS2_MASTER_KEY).
+   Then power the instance off and on.
+2. Get what is still missing above (–).
+3. pockethost link https://<your instance>.pockethost.io
+4. Look first, this changes nothing: is it the right address, and is the instance empty? A deploy can delete files there.
+     pockethost remote list
+     pockethost pull --dry-run
+5. pockethost deploy --restart
+6. Open https://<your instance>.pockethost.io/app/`)
 }
 
 async function main() {
@@ -92,7 +114,8 @@ async function main() {
   if (command === "local") return local()
   if (command === "start") return start(args)
   if (command === "pockethost") return pockethost()
-  console.error("Usage: node tools/setup.cjs local | start [--port 8090] | pockethost")
+  if (command === "copy") return copy(args[0])
+  console.error("Usage: node tools/setup.cjs local | start [--port 8090] | pockethost | copy <secret>")
   process.exit(2)
 }
 main().catch((err) => { console.error("Error: " + err.message); process.exit(1) })

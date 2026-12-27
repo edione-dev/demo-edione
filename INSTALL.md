@@ -19,11 +19,13 @@ Rules for agents:
 
 | | On this computer | On PocketHost |
 |---|---|---|
-| EDIFACT, X12, XML and JSON flows, the mapping editor | yes | yes |
-| AS2, and the validation (XRechnung, EN 16931) | not yet: PocketOne 0.0.1-alpha.17 lacks `node:wasi` and `Worker` | yes |
+| X12, XML and JSON flows, the mapping editor | yes | yes |
+| EDIFACT flows | yes, with the EDIFACT directory | yes, with the EDIFACT directory |
+| Validation (XRechnung, EN 16931) | not yet: PocketOne 0.0.1-alpha.17 lacks `node:wasi` and `Worker` | yes, with the validation rules |
+| AS2 | not yet, for the same reason | yes, after you set up your AS2 identity |
 
-EDIFACT needs a directory of the United Nations, and the validation needs its rule files: neither is in this repository
-(step 3 below, and [the rules' README](pb_hooks/data/schematron/README.md)).
+The EDIFACT directory (United Nations) and the validation rules (KoSIT, CEN) belong to others and aren't in this
+repository. The steps below get each with one command.
 
 ## First, for both
 
@@ -65,7 +67,7 @@ cd demo-edione
    curl http://127.0.0.1:8090/api/flows/aza/echo -H 'Content-Type: application/json' --data '{"order":"4711"}'
    ```
 
-   The Partners page has the partner AZA with its example flows. Each flow shows its tests.
+   Then go on with [Check it](#check-it).
 
 ## On PocketHost
 
@@ -79,9 +81,22 @@ cd demo-edione
    node tools/setup.cjs pockethost
    ```
 
-   In the PocketHost dashboard, open the instance → Secrets, and add `DATA_KEY` and `AS2_MASTER_KEY` with the values from
-   `secrets.env` (the user does this). Then power the instance off and on. Keep a copy of the file.
-4. For EDIFACT: `node tools/unece.cjs D96A`.
+   In the PocketHost dashboard, open the instance → Secrets, and add `DATA_KEY` and `AS2_MASTER_KEY` (the user does
+   this). These commands copy a value to the clipboard and don't show it:
+
+   ```sh
+   node tools/setup.cjs copy DATA_KEY
+   node tools/setup.cjs copy AS2_MASTER_KEY
+   ```
+
+   Then power the instance off and on. Keep a copy of the file `secrets.env`.
+4. Get the EDIFACT directory (it opens a download in your browser and waits for it) and the validation rules:
+
+   ```sh
+   node tools/unece.cjs D96A
+   node tools/rules.cjs
+   ```
+
 5. Connect this folder with the instance (it opens the browser to sign in), then look before you deploy. The last two
    commands change nothing:
 
@@ -101,7 +116,20 @@ cd demo-edione
    ```
 
 7. Sign in at `https://<your instance>.pockethost.io/app/` with the instance's superuser, and try the `curl` command
-   above with this address.
+   above with this address. Then go on with [Check it](#check-it).
+
+## Check it
+
+The Partners page has the partner AZA with its example flows. Open a flow: it runs its own tests and shows the results.
+
+| Flow | Needs |
+|---|---|
+| `echo`, `x12-json`, `proact-globex`, `order-globex` | nothing |
+| `o2c-1-orders`, `o2c-2-desadv`, `o2c-3-invoic`, `order-edifact` | the EDIFACT directory D.96A |
+| `invoice-xrechnung` | the validation rules, and PocketHost (see the table at the top) |
+
+If a flow fails, look at its message on the page Messages: the error says what is missing. `pockethost logs` shows the
+app's log on PocketHost; it runs until you stop it (Ctrl+C), so agents should run it in the background.
 
 **Before real messages:** some example flows have no login (`auth: "none"`), so anyone on the internet can call them.
 Remove them or give them a role ([FLOWS.md](FLOWS.md)).

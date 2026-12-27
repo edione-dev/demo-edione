@@ -30,13 +30,15 @@ async function main() {
   const program = await p1.download(version, path.join(os.tmpdir(), "edione-p1-releases"))
   let server = null, log = ""
   try {
-    // 1. a fresh copy (the EDIFACT directory comes along when it's there)
+    // 1. a fresh copy (the EDIFACT directory and the validation rules come along when they're there)
     const app = path.join(tmp, "app")
     const files = spawnSync("git", ["ls-files", "-co", "--exclude-standard", "-z", "pb_hooks", "pb_pages", "pb_migrations"], { cwd: ROOT, encoding: "utf8", maxBuffer: 1e8 })
     if (files.status !== 0) throw new Error("git ls-files: " + files.stderr)
     const list = new Set(files.stdout.split("\0").filter(Boolean))
     const d96a = "pb_hooks/data/edifact/D96A.json"
-    if (fs.existsSync(path.join(ROOT, d96a))) list.add(d96a)
+    const rules = "pb_hooks/data/schematron/"
+    const extra = [d96a, ...fs.readdirSync(path.join(ROOT, rules)).filter((f) => f.endsWith(".xsl")).map((f) => rules + f)]
+    for (const f of extra) if (fs.existsSync(path.join(ROOT, f))) list.add(f)
     for (const f of list) if (fs.existsSync(path.join(ROOT, f))) {
       fs.mkdirSync(path.dirname(path.join(app, f)), { recursive: true })
       fs.copyFileSync(path.join(ROOT, f), path.join(app, f))
@@ -82,18 +84,25 @@ async function main() {
     const flows = []
     const walk = (dir, prefix) => { for (const d of fs.readdirSync(dir, { withFileTypes: true })) d.isDirectory() ? walk(path.join(dir, d.name), prefix + d.name + "/") : d.name.endsWith(".flow.js") && flows.push(prefix + d.name.slice(0, -8)) }
     walk(path.join(app, "pb_hooks", "flows"), "")
-    const mappings = JSON.parse((await call("/api/collections/mappings/records?perPage=200&fields=name", { headers: { Authorization: JSON.parse(auth.text).token } })).text).items.map((m) => m.name)
+    const mappings = JSON.parse((await call("/api/collections/mappings/records?perPage=200&fields=id,name", { headers: { Authorization: JSON.parse(auth.text).token } })).text).items
     const edifact = fs.existsSync(path.join(app, d96a))
     for (const id of flows) {
       const { def } = require(path.join(app, "pb_hooks", "flows", id + ".flow.js"))
       const m = def.map && def.map.mapping
+      if (m) ok(`flow ${id}: its mapping is in a new database`, mappings.some((x) => x.name === m.name), m.name)
       if (typeof def.validate === "string" && !(can.wasi && can.worker)) { skip("flow " + id, "this P1 has no node:wasi and Worker, the validation needs them"); continue }
+      if (typeof def.validate === "string" && !fs.existsSync(path.join(app, rules, "xrechnung-3.0.2-ubl.xsl"))) { skip("flow " + id, "no validation rules: node tools/rules.cjs"); continue }
       if (m && /^Sample: /.test(m.name) && !edifact) { skip("flow " + id, "no EDIFACT directory: node tools/unece.cjs D96A"); continue }
-      if (m && !/^Sample: /.test(m.name) && !mappings.includes(m.name)) { skip("flow " + id, `the mapping "${m.name}" isn't in a new database`); continue }
       const r = await call("/app/partners/api/tests?flow=" + encodeURIComponent(id), admin)
       if (r.status !== 200) { ok("flow " + id, false, r.status + " " + r.text); continue }
       for (const t of JSON.parse(r.text).tests) t.skipped ? skip(`flow ${id}: ${t.name}`, t.got) : ok(`flow ${id}: ${t.name}`, t.ok, `expected ${t.want}\n    got      ${t.got}`)
     }
+
+    // the invoice's mapping alone, also where this P1 can't validate its result
+    const invoice = mappings.find((x) => x.name === "Invoice JSON to XRechnung (UBL)")
+    const text = fs.readFileSync(path.join(app, "pb_pages/app/mappings/_private/samples/invoice.json"), "utf8")
+    const made = await call("/api/convert", { method: "POST", headers: { Authorization: JSON.parse(auth.text).token, "Content-Type": "application/json" }, body: JSON.stringify({ mapping: invoice && invoice.id, version: 2, text }) })
+    ok("the example invoice → XRechnung (not validated)", made.status === 200 && /<cbc:ID>RE-2026-0815</.test(JSON.parse(made.text).output), made.status + " " + made.text)
 
     // 5. a guest's test message: answered, stored, and only this guest sees it
     const sent = await call("/api/flows/aza/echo", { method: "POST", headers: { "X-Demo-Key": key, "Content-Type": "application/json" }, body: '{"test":1}' })

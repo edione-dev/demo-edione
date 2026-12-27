@@ -20,6 +20,12 @@ pb_hooks/schematron.pb.wasm (source: wasm/schematron)
 pb_hooks/as2.pb.wasm (source: wasm/as2)
   Contains edione-as2 (MIT), RustCrypto and other Rust crates (MIT, Apache-2.0 and similar; the list: wasm/as2/Cargo.lock)
 
+pb_pages/app/mappings/_private/samples/ubl-invoice.bundle.json
+  The XML schemas of UBL Invoice 2.4 (OASIS Universal Business Language), files unchanged, without the signature schemas:
+  Copyright (c) OASIS Open 2024. All Rights Reserved. (https://www.oasis-open.org/policies-guidelines/ipr/). One of
+  them, BDNDR-CCTS_CCT_SchemaModule-1.1.xsd: Copyright (C) UN/CEFACT (2006). All Rights Reserved. Each file has its
+  notice. The part "profile" is ours.
+
 Not in this repository, each with its own terms:
   the validation rules (pb_hooks/data/schematron/README.md)
   the EDIFACT directories of UN/CEFACT (README.md, "EDIFACT directories")
