@@ -1,0 +1,26 @@
+# A tag like v0.1.0 → a GitHub release with that version's text from CHANGELOG.md. The tag must fit the version in
+# pb_hooks/data/version.json (the file that other copies of the app read to see whether they are up to date).
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create the release
+        env:
+          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node tests/version.cjs
+          version=$(node -p 'require("./pb_hooks/data/version.json").version')
+          if [ "$TAG" != "v$version" ]; then echo "The tag is $TAG, but version.json says $version"; exit 1; fi
+          awk -v v="$version" '/^## /{on=($2==v); next} on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md
+          sed -i "s#](INSTALL.md#](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/INSTALL.md#g" notes.md
+          gh release create "$TAG" --verify-tag --title "$version" --notes-file notes.md
