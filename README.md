@@ -37,24 +37,25 @@ one command ([EDIFACT directories](#edifact-directories)). XML and JSON mappings
 | `pb_migrations/` | the tables |
 | `wasm/` | the Rust sources of the WebAssembly programs |
 | `tests/` | tests for Node: `node tests/<name>.cjs` |
-| `tools/` | `unece.cjs`: gets an EDIFACT directory |
+| `tools/` | `setup.cjs`: your own copy ([INSTALL.md](INSTALL.md)); `unece.cjs`: gets an EDIFACT directory |
 
 ## Run it
 
-1. Install PocketOne. AS2 and the validation need `node:wasi` and `Worker`, which releases up to 1.0.0-alpha.17 don't
-   have; the rest of the app runs without them. PocketHost has both.
-2. Set two secrets (environment variables, or the dashboard on PocketHost). Keep a copy: without them, stored messages
-   and AS2 keys can't be read any more.
-   - `DATA_KEY`: 32 characters, encrypts the stored messages. `openssl rand -hex 16`
-   - `AS2_MASTER_KEY`: 32 bytes in base64, seals the AS2 private keys. `openssl rand -base64 32`
-3. `pocketone serve` in this folder, or `pockethost deploy` for your own PocketHost instance.
-4. Create a superuser and open `/app/`.
+Step by step, on your computer or on PocketHost: **[INSTALL.md](INSTALL.md)**. You can also give that page to your AI agent.
+In short, with Node 18 or later:
 
-A new database has no partners yet. The example flows belong to a partner with the code `aza`: add it on the Partners
-page. The three order-to-cash flows (`o2c-1-orders`, `o2c-2-desadv`, `o2c-3-invoic`: EDIFACT in, XML out) have their
-mappings from the start; they need the EDIFACT directory D.96A (see below). `order-edifact` and `invoice-xrechnung` also
-need their sample mappings (`pb_pages/app/mappings/_private/samples/`), saved on the Mappings page with the name and
-version that the flow file asks for.
+```sh
+node tools/setup.cjs local     # PocketOne (the tested version, P1_VERSION) and two secrets, only in this folder
+node tools/setup.cjs start     # then open the link it shows and create your account
+```
+
+AS2 and the validation need `node:wasi` and `Worker`, which PocketOne releases up to 0.0.1-alpha.17 don't have; the rest
+of the app runs without them. PocketHost has both.
+
+A new database has the partner AZA of the example flows, and the mappings of the EDIFACT ones; these also need the
+EDIFACT directory D.96A (see below). `invoice-xrechnung` needs more: its sample mapping
+(`pb_pages/app/mappings/_private/samples/`), saved on the Mappings page with the name and version that the flow file asks
+for, and the validation rules.
 
 The flows in `pb_hooks/flows/` are examples. Some have `auth: "none"`: anyone can call them. Remove them, or give them a
 role, before you use the app for real.
@@ -94,7 +95,8 @@ validates refuses its messages when the rules are missing.
 
 ## Tests and builds
 
-`node tests/<name>.cjs` runs one test; a test that needs something you don't have says so and skips. `wasm/build.sh`
+`node tests/<name>.cjs` runs one test; a test that needs something you don't have says so and skips.
+`node tests/p1.cjs latest` tries the whole app on the newest PocketOne release. `wasm/build.sh`
 builds the two WebAssembly programs again (Rust 1.89 or later). The AS2 cryptography is its own library:
 [edione-as2](https://github.com/edione-dev/edione-as2).
 

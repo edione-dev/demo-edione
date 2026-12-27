@@ -70,4 +70,21 @@ function isGuest(e) {
   try { return !!e.request.cookie(COOKIE).value } catch (_) { return false }
 }
 
-module.exports = { COOKIE, HEADER, enabled, allowed, isGuest, newKey, hashOf, visible, maySee }
+// How a guest sends a test to a flow that anyone may call: a curl command with the flow's first example (its tests) and
+// the guest's key. For the flow's page and the prompt on /app/home/. The page puts its own address in place of ORIGIN.
+// → { header, key, command } | null (not such a flow)
+function trial(def, key) {
+  const t = def.trigger
+  if (!key || t.kind !== "http" || t.auth !== "none") return null
+  let sample = null
+  try { sample = def.tests().map((x) => x.request).find((r) => r && r.body) } catch (_) {}
+  const body = sample ? (typeof sample.body === "string" ? sample.body : JSON.stringify(sample.body)) : "…"
+  const type = (sample && sample.contentType) || (body.trim().startsWith("<") ? "application/xml" : /^[{[]/.test(body.trim()) ? "application/json" : "text/plain")
+  // a body with ' (EDIFACT) goes in a heredoc: easier to read than escaped quotes
+  const data = body.includes("'") && !/^EOF$/m.test(body)
+    ? "@- <<'EOF'\n" + body.replace(/\n$/, "") + "\nEOF"
+    : "'" + body.replace(/'/g, "'\\''") + "'"
+  return { header: HEADER, key, command: "curl -X " + t.method + " ORIGIN" + t.path + " -H '" + HEADER + ": " + key + "' -H 'Content-Type: " + type + "' --data-binary " + data }
+}
+
+module.exports = { COOKIE, HEADER, enabled, allowed, isGuest, newKey, hashOf, visible, maySee, trial }

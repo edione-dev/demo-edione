@@ -41,7 +41,8 @@
         <i class="sap-icon--copy" role="presentation"></i>
       </button>
     </div>
-    <textarea id="h-prompt" hidden><%= data.prompt %></textarea>
+    <%# email_off: Cloudflare would replace the email addresses in the guest's sample messages %>
+    <!--email_off--><textarea id="h-prompt" hidden><%= data.prompt %></textarea><!--/email_off-->
 
     <section class="h-cards" aria-label="Pages">
       <% data.cards.forEach((c, i) => { %>

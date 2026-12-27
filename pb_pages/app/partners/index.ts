@@ -128,13 +128,7 @@ function flowDetail(app, flows, id, guest, who) {
     try { count = ((def.tests && def.tests()) || []).length } catch (_) {}
     flow.testCount = count
     // a guest of the public demo: how to send a test that they then see (lib/guest.js)
-    if (guest && who.guestKey && t.kind === "http" && t.auth === "none") {
-      let sample = null
-      try { sample = def.tests().map((x) => x.request).find((r) => r && r.body) } catch (_) {}
-      const body = sample ? (typeof sample.body === "string" ? sample.body : JSON.stringify(sample.body)) : "…"
-      const type = (sample && sample.contentType) || (body.trim().startsWith("<") ? "application/xml" : /^[{[]/.test(body.trim()) ? "application/json" : "text/plain")
-      flow.trial = { header: require(__hooks + "/lib/guest.js").HEADER, key: who.guestKey, method: t.method, path: t.path, type, body }
-    }
+    if (guest) flow.trial = require(__hooks + "/lib/guest.js").trial(def, who.guestKey)
     const mine = guest ? require(__hooks + "/lib/guest.js").visible(who.guestHash) : null
     flow.messages = app.findRecordsByFilter("messages", "flow = {:f}" + (mine ? " && " + mine.pb : ""), "-created", 10, 0, Object.assign({ f: id }, mine ? mine.params : {})).map((m) => ({
       id: m.id, created: m.getString("created").slice(0, 19), status: m.getString("status"),

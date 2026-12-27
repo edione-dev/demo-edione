@@ -1,0 +1,33 @@
+# Does the app still run on PocketOne? On every push, and every morning against the newest release: a new release that
+# breaks the app shows up here (GitHub sends an email when a run fails). What is tested: tests/p1.cjs.
+# "tested" is the version in the file P1_VERSION. When "latest" passes with a newer one, raise P1_VERSION.
+name: PocketOne
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  p1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [tested, latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: The app on PocketOne (${{ matrix.version }})
+        env:
+          VERSION: ${{ matrix.version }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$VERSION" = tested ]; then VERSION=$(cat P1_VERSION); fi
+          node tests/p1.cjs "$VERSION"

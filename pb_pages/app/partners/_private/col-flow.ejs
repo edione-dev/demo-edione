@@ -95,16 +95,14 @@
               <% } %>
             </section>
 
-            <% if (f.trial) { const t = f.trial; const q = (s) => "'" + String(s).replace(/'/g, "'\\''") + "'" %>
+            <% if (f.trial) { const t = f.trial %>
             <section class="fw-box fw-wide" aria-label="Send a test">
               <h3>Send a test <span class="muted">(only you see it, here and in Messages)</span></h3>
               <p>Run this in a terminal, then reload this page. In Postman or another tool, add the header
                 <code><%= t.header %>: <%= t.key %></code>: it is your key in this demo, and it marks the message as yours.</p>
               <%# partners.js puts the site's own address in place of ORIGIN and wires the button. email_off: Cloudflare would
                   replace email addresses in the sample (its Email Obfuscation), and the command would be broken %>
-              <!--email_off--><pre class="fw-scroll fw-try" id="fw-try">curl -X <%= t.method %> ORIGIN<%= t.path %> -H '<%= t.header %>: <%= t.key %>' -H 'Content-Type: <%= t.type %>' --data-binary <% if (t.body.includes("'") && !/^EOF$/m.test(t.body)) { %>@- <<'EOF'
-<%= t.body.replace(/\n$/, '') %>
-EOF<% } else { %><%= q(t.body) %><% } %></pre><!--/email_off-->
+              <!--email_off--><pre class="fw-scroll fw-try" id="fw-try"><%= t.command %></pre><!--/email_off-->
               <button type="button" class="fd-button fd-button--transparent" id="fw-try-copy">Copy</button>
               <p class="muted fw-small">Send no real data: the operators of this demo can read it. Test messages are deleted after 30 days.</p>
             </section>

@@ -47,3 +47,7 @@ pb_hooks/data/schematron/*.xsl
 
 # EDIFACT directories (UN/CEFACT, own terms): made with tools/unece.cjs, for your own use
 pb_hooks/data/edifact/
+
+# A local installation (tools/setup.cjs): PocketOne itself, and the two secrets
+.p1/
+secrets.env
