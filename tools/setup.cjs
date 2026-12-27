@@ -104,7 +104,7 @@ Next (INSTALL.md, "On PocketHost"):
 4. Look first, this changes nothing: is it the right address, and is the instance empty? A deploy can delete files there.
      pockethost remote list
      pockethost pull --dry-run
-5. pockethost deploy --restart
+5. pockethost deploy --restart, then always: pockethost restart
 6. Open https://<your instance>.pockethost.io/app/`)
 }
 

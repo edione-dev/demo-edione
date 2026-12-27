@@ -109,11 +109,15 @@ cd demo-edione
    A new instance has no files, or almost none. A deploy can overwrite or delete the files in this list, and
    `pockethost deploy --dry-run` doesn't warn about that: it only lists what would be sent. Agents: show the user the
    address and the list, and wait for their OK.
-6. Deploy:
+6. Deploy, then restart the app:
 
    ```sh
    pockethost deploy --restart
+   pockethost restart
    ```
+
+   `--restart` alone isn't enough: it restarts only when migrations or packages changed (then the deploy says
+   "Restarted."). Without a restart the app can go on with old code that it keeps in memory.
 
 7. Sign in at `https://<your instance>.pockethost.io/app/` with the instance's superuser, and try the `curl` command
    above with this address. Then go on with [Check it](#check-it).
@@ -155,9 +159,10 @@ If it doesn't work: go back to the old commit **and** put the copy of `pb_data` 
 **On PocketHost**
 
 1. Make a backup: `https://<your instance>.pockethost.io/_/` → Settings → Backups. Wait until it is finished.
-2. In your folder: `git pull`, then `pockethost remote list` (is it the right address?) and `pockethost deploy --restart`.
+2. In your folder: `git pull`, then `pockethost remote list` (is it the right address?),
+   `pockethost deploy --restart` and `pockethost restart` (always, also when the deploy doesn't say "Restarted.").
 
-If it doesn't work: go back to the old commit, deploy it, and restore the backup.
+If it doesn't work: go back to the old commit, deploy it, restart, and restore the backup.
 
 PocketHost upgrades PocketOne on its instances by itself. If the app breaks there, look for a new version here, and open
 an issue.
