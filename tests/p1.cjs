@@ -49,7 +49,7 @@ async function main() {
     // 2. start
     const port = await freePort()
     const base = "http://127.0.0.1:" + port
-    const env = Object.assign({}, process.env, { DATA_KEY: crypto.randomBytes(16).toString("hex"), AS2_MASTER_KEY: crypto.randomBytes(32).toString("base64"), DEMO_GUEST: "1" })
+    const env = Object.assign({}, process.env, { DATA_KEY: crypto.randomBytes(16).toString("hex"), AS2_MASTER_KEY: crypto.randomBytes(32).toString("base64"), DEMO_GUEST: "1", UPDATE_CHECK: "0" })
     const data = path.join(app, "pb_data")
     const login = { identity: "test@example.com", password: crypto.randomBytes(12).toString("hex") }
     const su = spawnSync(program, ["superuser", "upsert", login.identity, login.password, "--dir", data], { cwd: app, env, encoding: "utf8", timeout: 60e3 })
@@ -79,6 +79,10 @@ async function main() {
     const open = async (who, o, p) => { const r = await call("/app/" + p + "/", o); ok(`page ${p} (${who})`, r.status === 200 && r.text.includes("</html>"), r.status + " " + r.text) }
     await Promise.all([...pages, "roles"].map((p) => open("superuser", admin, p)))
     await Promise.all(pages.map((p) => open("guest", guest, p)))
+
+    const { version } = JSON.parse(fs.readFileSync(path.join(app, "pb_hooks/data/version.json"), "utf8"))
+    const [home, seen, api, closed] = await Promise.all([call("/app/home/", admin), call("/app/home/", guest), call("/app/api/version", admin), call("/app/api/version", guest)])
+    ok("a superuser sees the version, a guest doesn't", home.text.includes("Version " + version) && !seen.text.includes("Version " + version) && api.status === 200 && JSON.parse(api.text).version === version && closed.status === 403, api.status + " " + api.text + " / " + closed.status)
 
     // 4. every flow's own tests, in the app
     const flows = []

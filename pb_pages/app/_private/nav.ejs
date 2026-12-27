@@ -27,6 +27,9 @@
     { id: 'debug', label: 'Debugger', href: '/app/debug/', icon: 'wrench', newTab: true },
     { label: 'Admin UI', href: '/_/', icon: 'database', newTab: true },
   ]
+  // the app's version, for superusers (pb_hooks/lib/version.js); never a reason for a page to fail
+  let app = null
+  if (email && !guest) try { app = require(__hooks + '/lib/version.js').info() } catch (_) {}
   const item = (it, current) => `
       <li class="fd-navigation-list__item" role="none">
         <a class="fd-navigation-list__content${current ? ' is-selected' : ''}" href="${it.href}" title="${it.label}${it.newTab ? ' (opens in a new tab)' : ''}"${current ? ' aria-current="page"' : ''}${it.newTab ? ' target="_blank" rel="noopener"' : ''}>
@@ -48,6 +51,10 @@
   .shell .fd-user-menu .fd-popover__body { top: calc(100% + .25rem); min-width: 18rem; }
   .shell .fd-user-menu__subline[hidden] { display: none; }
   .shell .fd-popover__body .fd-menu__link { cursor: pointer; }
+  /* A newer version: a dot on the avatar, and a line in the user menu */
+  .shell #nav-account { position: relative; }
+  .shell-dot { position: absolute; top: .125rem; right: .125rem; width: .625rem; height: .625rem; border-radius: 50%; background: var(--sapCriticalElementColor, #e76500); border: 2px solid var(--sapShellColor, #fff); box-sizing: content-box; }
+  .shell-dot[hidden], .shell #nav-update[hidden] { display: none; }
   /* The theme menu: under its button */
   .shell .shell-popover { top: calc(100% + .25rem); min-width: 10rem; }
 
@@ -138,6 +145,7 @@
               <span class="fd-avatar fd-avatar--xs fd-avatar--circle fd-shellbar__avatar--circle" role="presentation">
                 <i class="fd-avatar__icon sap-icon--person-placeholder" role="presentation"></i>
               </span>
+              <span class="shell-dot" id="nav-dot" hidden></span>
             </button>
           </div>
           <div class="fd-popover__body fd-popover__body--right fd-popover__body--no-arrow" aria-hidden="true" id="user-menu-body" role="dialog" aria-label="User menu">
@@ -161,6 +169,20 @@
                           <span class="fd-menu__title">Show email</span>
                         </a>
                       </li>
+                      <% if (app) { %>
+                        <li class="fd-menu__item" role="presentation">
+                          <a class="fd-menu__link" role="menuitem" href="<%= app.links.changes %>" target="_blank" rel="noopener" id="nav-version" data-latest="<%= app.latest %>"<% if (app.due) { %> data-due<% } %> title="What is new (opens in a new tab)">
+                            <span class="fd-menu__addon-before"><i class="sap-icon--hint" role="presentation"></i></span>
+                            <span class="fd-menu__title">Version <%= app.version %></span>
+                          </a>
+                        </li>
+                        <li class="fd-menu__item" role="presentation" id="nav-update" hidden>
+                          <a class="fd-menu__link" role="menuitem" href="<%= app.links.update %>" target="_blank" rel="noopener" title="How to update (opens in a new tab)">
+                            <span class="fd-menu__addon-before"><i class="sap-icon--download" role="presentation"></i></span>
+                            <span class="fd-menu__title"></span>
+                          </a>
+                        </li>
+                      <% } %>
                     </ul>
                   </nav>
                 </div>
@@ -276,6 +298,21 @@
         who.querySelector("i").className = email.hidden ? "sap-icon--show" : "sap-icon--hide"
       }
       onKey(who, flip)
+
+      // The version: is there a newer one? The server asks GitHub at most once a day (data-due: it's time)
+      const version = document.getElementById("nav-version")
+      if (version) {
+        const tell = (latest) => {
+          if (!latest) return
+          document.querySelector("#nav-update .fd-menu__title").textContent = "Update to " + latest
+          document.getElementById("nav-update").hidden = document.getElementById("nav-dot").hidden = false
+          const button = document.getElementById("nav-account")
+          button.title = "User menu: version " + latest + " is available"
+          button.setAttribute("aria-label", button.title)
+        }
+        tell(version.dataset.latest)
+        if ("due" in version.dataset) fetch("/app/api/version").then((r) => (r.ok ? r.json() : null)).then((r) => r && tell(r.latest)).catch(() => {})
+      }
     }
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return

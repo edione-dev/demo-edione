@@ -139,10 +139,25 @@ Remove them or give them a role ([FLOWS.md](FLOWS.md)).
 PocketOne is young, and a new release can break this app. So the file `P1_VERSION` names the release that was tested, and
 `tools/setup.cjs` uses only that one. Don't upgrade PocketOne on its own.
 
+The user menu (top right) shows your version. When a newer one is published, it gets a dot and the line "Update to …".
+For this the app's server reads one small file from GitHub, at most once a day; it sends nothing about you or your data.
+The environment variable `UPDATE_CHECK=0` turns it off (on PocketHost: a secret with this name).
+
+First read what is new: [CHANGELOG.md](CHANGELOG.md). It says when a version needs a step by hand.
+
+**On this computer**
+
 1. Stop the app and copy the folder `pb_data`.
 2. `git pull`, then `node tools/setup.cjs local` and `node tools/setup.cjs start`.
 
 If it doesn't work: go back to the old commit **and** put the copy of `pb_data` back.
+
+**On PocketHost**
+
+1. Make a backup: `https://<your instance>.pockethost.io/_/` → Settings → Backups. Wait until it is finished.
+2. In your folder: `git pull`, then `pockethost remote list` (is it the right address?) and `pockethost deploy --restart`.
+
+If it doesn't work: go back to the old commit, deploy it, and restore the backup.
 
 PocketHost upgrades PocketOne on its instances by itself. If the app breaks there, look for a new version here, and open
 an issue.

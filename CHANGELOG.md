@@ -1,0 +1,16 @@
+# Changes
+
+What is new in each version. How to update your copy: [INSTALL.md](INSTALL.md#a-new-version).
+
+A version is `major.minor.patch`. While it starts with 0, a new minor version (0.**2**.0) may need a step by hand; it is
+then written here. A patch (0.1.**1**) never does.
+
+## 0.1.0 (2026-12-27)
+
+The first version with a number. Tested with PocketOne 0.0.1-alpha.17.
+
+- The user menu shows the version, and tells you when a newer one is published.
+- Your own copy with a few commands, on your computer or on PocketHost ([INSTALL.md](INSTALL.md)).
+- A new database has the partner AZA, its example flows and their mappings.
+- `tools/rules.cjs` gets the validation rules (XRechnung, EN 16931).
+- Every morning GitHub tests the app on the newest PocketOne.
