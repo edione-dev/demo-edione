@@ -3,7 +3,7 @@
 // Staff read access (endpoints.md; the tables come from pb_migrations/1796500000_staff.js).
 // An employee (a "staff" record) reads the messages' files: the original (input) or the
 // converted one (output), any time, as often as they like (no ack). They send an API token (pbt_…) the consultant
-// made in the admin UI (Settings → API tokens: owner collection "staff", scope "files:read"):
+// made in the admin UI (Settings → API tokens: owner collection "staff", scope "staff:files"):
 //   Authorization: Bearer pbt_…      (or Basic, the token as the password: for Excel, see below)
 // Routes (all GET):
 //   /api/staff/messages?partner=&type=&direction=&since=&until=&limit=   the list (newest first)
@@ -17,12 +17,15 @@
 // as the password (any user name) is turned into "Bearer <token>" BEFORE P1 checks the token (PocketBase loads the
 // auth at priority -1020; this runs at -1025). A 401 says "WWW-Authenticate: Basic", so Excel offers that login.
 
-$apiTokens.registerScope({
-  name: "files:read",
-  description: "Read the firm's message files (original and converted), for employees (staff)",
-  paths: ["/api/staff/"],
-  methods: ["GET"],
-})
+// Declared here, not in lib/scopes.js: alpha.18 keeps only one call of $scopes.declare per file.
+{
+  const name = "staff:files"
+  const label = "Read the firm's message files (original and converted), for employees (staff)"
+  const paths = ["/api/staff/"]
+  const methods = ["GET"]
+  if (typeof $scopes !== "undefined") $scopes.declare({ [name]: { label, for: ["staff"], paths, methods } })
+  else $apiTokens.registerScope({ name, description: label, paths, methods }) // before alpha.18
+}
 
 // Employees sign in only with API tokens (password login is off), but PocketBase still wants a password on an auth
 // record: a new employee without one gets a random one nobody knows. Runs before the field checks.
@@ -140,7 +143,7 @@ routerAdd("GET", "/api/staff/messages", (e) => {
   })
   staffLog(e, s.staff, null, "list", "", items.length)
   return e.json(200, { items })
-}, $apiTokens.requireScope("files:read"))
+}, require(`${__hooks}/lib/scopes.js`).require("staff:files"))
 
 routerAdd("GET", "/api/staff/messages/latest", (e) => {
   const s = staffQuery(e)
@@ -153,7 +156,7 @@ routerAdd("GET", "/api/staff/messages/latest", (e) => {
   } catch (_) {}
   if (!r) return e.json(404, { status: 404, message: "No message matches" + (part === "output" ? " with a converted file." : ".") })
   return staffSend(e, s.staff, r, part)
-}, $apiTokens.requireScope("files:read"))
+}, require(`${__hooks}/lib/scopes.js`).require("staff:files"))
 
 routerAdd("GET", "/api/staff/messages/{id}/{part}", (e) => {
   const s = staffQuery(e)
@@ -164,4 +167,4 @@ routerAdd("GET", "/api/staff/messages/{id}/{part}", (e) => {
   try { r = $app.findRecordById("messages", e.request.pathValue("id")) } catch (_) {}
   if (!r) return e.json(404, { status: 404, message: "No such message." })
   return staffSend(e, s.staff, r, part)
-}, $apiTokens.requireScope("files:read"))
+}, require(`${__hooks}/lib/scopes.js`).require("staff:files"))

@@ -2,7 +2,7 @@
 // a new database, the real program from GitHub.
 //   node tests/p1.cjs                 the tested version (P1_VERSION)
 //   node tests/p1.cjs latest          the newest release: run it before you raise P1_VERSION
-//   node tests/p1.cjs 0.0.1-alpha.17  this one
+//   node tests/p1.cjs 0.0.1-alpha.18  this one
 // Checked: it starts and runs all migrations, the pages open (superuser and guest), every flow's own tests, a guest's
 // test message. What this release or copy can't do (validation without Worker, EDIFACT without the directory) is
 // skipped and named. Exit code 1 when something fails. PocketHost may run a newer P1 than any release: not covered.

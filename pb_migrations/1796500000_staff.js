@@ -3,7 +3,7 @@
 // Staff read access (endpoints.md: an employee of the firm fetches the original or converted files, e.g. in Excel).
 //
 // staff: the firm's employees, an auth table. They sign in ONLY with an API token (pbt_…) the consultant makes in
-// the admin UI (Settings → API tokens: owner collection "staff", scope "files:read", an expiry). Password login is
+// the admin UI (Settings → API tokens: owner collection "staff", scope "staff:files", an expiry). Password login is
 // off. tenant: the business unit whose files the employee may read. active: false blocks the employee (all tokens).
 // fetch_log: one record per file fetched (who, which message, which part, from where).
 // Superusers only: all API rules are null.

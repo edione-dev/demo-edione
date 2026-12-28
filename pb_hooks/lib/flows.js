@@ -266,7 +266,7 @@ function http(e) {
     if (!s || s.collection().name !== "senders") return fail(401, "Send a token of the role " + h.auth + ": Authorization: Bearer pbt_…")
     if (s.getString("name") !== h.auth) return fail(403, "This token's role may not call flow " + id + ".")
     if (!s.getBool("active")) return fail(403, "This role is blocked.")
-    if (!$apiTokens.hasScope(e, "messages:send")) return fail(403, "The token lacks the scope messages:send.")
+    if (!require(`${__hooks}/lib/scopes.js`).can(e, "messages:send")) return fail(403, "The token lacks the scope messages:send.")
     role = s
   }
 

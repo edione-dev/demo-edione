@@ -3,7 +3,7 @@
 // AS2 (the table comes from pb_migrations: as2_identities).
 
 // Signing, signature checks, decryption, the MIC and sealing keys: the Rust program as2.pb.wasm (source: wasm/as2),
-// run by PocketOne's own WebAssembly (node:wasi; after alpha.17, PocketHost has it). Each call gets new, empty memory
+// run by PocketOne's own WebAssembly (node:wasi; since alpha.18). Each call gets new, empty memory
 // and sees only its input. It runs on the app's JS thread: other requests wait for it (milliseconds).
 // fn: "seal" | "signSmime" | "verifySmime" | "openMessage" | "mic" (inputs and outputs: wasm/as2/src/main.rs)
 // input: an object (sent as JSON) or bytes. Throws an Error with the program's own code (bad_signature, …) and, for a

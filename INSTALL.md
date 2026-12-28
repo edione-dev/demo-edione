@@ -21,8 +21,8 @@ Rules for agents:
 |---|---|---|
 | X12, XML and JSON flows, the mapping editor | yes | yes |
 | EDIFACT flows | yes, with the EDIFACT directory | yes, with the EDIFACT directory |
-| Validation (XRechnung, EN 16931) | not yet: PocketOne 0.0.1-alpha.17 lacks `node:wasi` and `Worker` | yes, with the validation rules |
-| AS2 | not yet, for the same reason | yes, after you set up your AS2 identity |
+| Validation (XRechnung, EN 16931) | yes, with the validation rules | yes, with the validation rules |
+| AS2 | not tested yet | yes, after you set up your AS2 identity |
 
 The EDIFACT directory (United Nations) and the validation rules (KoSIT, CEN) belong to others and aren't in this
 repository. The steps below get each with one command.
