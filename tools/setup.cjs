@@ -100,11 +100,11 @@ Next (INSTALL.md, "On PocketHost"):
    without showing it: node tools/setup.cjs copy DATA_KEY (then: copy AS2_MASTER_KEY).
    Then power the instance off and on.
 2. Get what is still missing above (–).
-3. pockethost link https://<your instance>.pockethost.io
+3. pockethost link https://<your instance>.pockethost.io      (pockethost 5.0.0-alpha.15 or later)
 4. Look first, this changes nothing: is it the right address, and is the instance empty? A deploy can delete files there.
-     pockethost remote list
+     pockethost link
      pockethost pull --dry-run
-5. pockethost deploy --restart, then always: pockethost restart
+5. pockethost deploy --restart, then always: pockethost restart --remote
 6. Open https://<your instance>.pockethost.io/app/`)
 }
 

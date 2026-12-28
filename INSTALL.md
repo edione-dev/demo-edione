@@ -74,7 +74,8 @@ cd demo-edione
 1. Create an account and an instance in the browser: [Getting started](https://pockethost.io/docs/getting-started).
    Use a new, empty instance: the deploy makes its hooks, pages and migrations the same as in this folder, so it can
    **delete or overwrite** other files there.
-2. Install PocketHost's command line tool: [the CLI's page](https://pockethost.io/docs/cli).
+2. Install PocketHost's command line tool: [the CLI's page](https://pockethost.io/docs/cli). You need 5.0.0-alpha.15 or
+   later (`pockethost --version`): older ones don't know `--remote`.
 3. Make the secrets:
 
    ```sh
@@ -102,7 +103,7 @@ cd demo-edione
 
    ```sh
    pockethost link https://<your instance>.pockethost.io
-   pockethost remote list      # the address: is it the right instance?
+   pockethost link             # the address: is it the right instance?
    pockethost pull --dry-run   # the files that are on the instance now
    ```
 
@@ -113,7 +114,7 @@ cd demo-edione
 
    ```sh
    pockethost deploy --restart
-   pockethost restart
+   pockethost restart --remote
    ```
 
    `--restart` alone isn't enough: it restarts only when migrations or packages changed (then the deploy says
@@ -132,8 +133,8 @@ The Partners page has the partner AZA with its example flows. Open a flow: it ru
 | `o2c-1-orders`, `o2c-2-desadv`, `o2c-3-invoic`, `order-edifact` | the EDIFACT directory D.96A |
 | `invoice-xrechnung` | the validation rules, and PocketHost (see the table at the top) |
 
-If a flow fails, look at its message on the page Messages: the error says what is missing. `pockethost logs` shows the
-app's log on PocketHost; it runs until you stop it (Ctrl+C), so agents should run it in the background.
+If a flow fails, look at its message on the page Messages: the error says what is missing.
+`pockethost logs --remote` shows the app's log on PocketHost; it runs until you stop it (Ctrl+C), so agents should run it in the background.
 
 **Before real messages:** some example flows have no login (`auth: "none"`), so anyone on the internet can call them.
 Remove them or give them a role ([FLOWS.md](FLOWS.md)).
@@ -159,8 +160,9 @@ If it doesn't work: go back to the old commit **and** put the copy of `pb_data` 
 **On PocketHost**
 
 1. Make a backup: `https://<your instance>.pockethost.io/_/` → Settings → Backups. Wait until it is finished.
-2. In your folder: `git pull`, then `pockethost remote list` (is it the right address?),
-   `pockethost deploy --restart` and `pockethost restart` (always, also when the deploy doesn't say "Restarted.").
+2. In your folder: `git pull`, then `pockethost link` (is it the right address?),
+   `pockethost deploy --restart` and `pockethost restart --remote` (always, also when the deploy doesn't say
+   "Restarted."). These need the command line tool 5.0.0-alpha.15 or later: `pockethost --version`.
 
 If it doesn't work: go back to the old commit, deploy it, restart, and restore the backup.
 
