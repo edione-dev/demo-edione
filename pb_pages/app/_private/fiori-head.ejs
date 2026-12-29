@@ -41,17 +41,38 @@
   // Cloudflare Web Analytics (no cookies; dashboard: Cloudflare → Web Analytics → demo.edione.dev). The token is
   // public by design. Loaded only on demo.edione.dev, so our tests on demo-edione.pockethost.io don't count.
   // Empty token: no beacon.
+  // "Don't count me": open https://demo.edione.dev/app/login#count=off once in a browser (#count=on: count again).
+  // Remembered in this browser (localStorage "ams.count"). After "#", not "?": it survives the redirects.
   const cfBeaconToken = '1ed12608453d4ea6882dcababaf37baa'
 %>
 <% if (cfBeaconToken) { %>
 <script>
-  if (location.hostname === "demo.edione.dev") {
-    const s = document.createElement("script")
-    s.defer = true
-    s.src = "https://static.cloudflareinsights.com/beacon.min.js"
-    s.dataset.cfBeacon = JSON.stringify({ token: "<%= cfBeaconToken %>" })
-    document.head.appendChild(s)
-  }
+  (() => {
+    const readSwitch = () => {
+      const m = /^#count=(on|off)$/.exec(location.hash)
+      if (!m) return
+      m[1] === "off" ? localStorage.setItem("ams.count", "off") : localStorage.removeItem("ams.count")
+      history.replaceState(history.state, "", location.pathname + location.search)
+      const show = () => {
+        const note = document.createElement("div")
+        note.setAttribute("role", "status")
+        note.style.cssText = "position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9999;padding:10px 16px;border-radius:8px;background:#131e29;color:#fff;font:14px/1.4 system-ui,sans-serif"
+        note.textContent = m[1] === "off" ? "Your visits from this browser are not counted." : "Your visits from this browser are counted again."
+        document.body.appendChild(note)
+        setTimeout(() => note.remove(), 6000)
+      }
+      document.body ? show() : addEventListener("DOMContentLoaded", show)
+    }
+    readSwitch()
+    addEventListener("hashchange", readSwitch)
+    if (location.hostname === "demo.edione.dev" && localStorage.getItem("ams.count") !== "off") {
+      const s = document.createElement("script")
+      s.defer = true
+      s.src = "https://static.cloudflareinsights.com/beacon.min.js"
+      s.dataset.cfBeacon = JSON.stringify({ token: "<%= cfBeaconToken %>" })
+      document.head.appendChild(s)
+    }
+  })()
 </script>
 <% } %>
 <link rel="preload" href="/fiori/Base/baseLib/baseTheme/fonts/72-Regular.woff2" as="font" type="font/woff2" crossorigin>
