@@ -17,15 +17,14 @@
 // as the password (any user name) is turned into "Bearer <token>" BEFORE P1 checks the token (PocketBase loads the
 // auth at priority -1020; this runs at -1025). A 401 says "WWW-Authenticate: Basic", so Excel offers that login.
 
-// Declared here, not in lib/scopes.js: alpha.18 keeps only one call of $scopes.declare per file.
-{
-  const name = "staff:files"
-  const label = "Read the firm's message files (original and converted), for employees (staff)"
-  const paths = ["/api/staff/"]
-  const methods = ["GET"]
-  if (typeof $scopes !== "undefined") $scopes.declare({ [name]: { label, for: ["staff"], paths, methods } })
-  else $apiTokens.registerScope({ name, description: label, paths, methods }) // before alpha.18
-}
+$scopes.declare({
+  "staff:files": {
+    label: "Read the firm's message files (original and converted), for employees (staff)",
+    for: ["staff"],
+    paths: ["/api/staff/"],
+    methods: ["GET"],
+  },
+})
 
 // Employees sign in only with API tokens (password login is off), but PocketBase still wants a password on an auth
 // record: a new employee without one gets a random one nobody knows. Runs before the field checks.
@@ -143,7 +142,7 @@ routerAdd("GET", "/api/staff/messages", (e) => {
   })
   staffLog(e, s.staff, null, "list", "", items.length)
   return e.json(200, { items })
-}, require(`${__hooks}/lib/scopes.js`).require("staff:files"))
+}, $scopes.require("staff:files"))
 
 routerAdd("GET", "/api/staff/messages/latest", (e) => {
   const s = staffQuery(e)
@@ -156,7 +155,7 @@ routerAdd("GET", "/api/staff/messages/latest", (e) => {
   } catch (_) {}
   if (!r) return e.json(404, { status: 404, message: "No message matches" + (part === "output" ? " with a converted file." : ".") })
   return staffSend(e, s.staff, r, part)
-}, require(`${__hooks}/lib/scopes.js`).require("staff:files"))
+}, $scopes.require("staff:files"))
 
 routerAdd("GET", "/api/staff/messages/{id}/{part}", (e) => {
   const s = staffQuery(e)
@@ -167,4 +166,4 @@ routerAdd("GET", "/api/staff/messages/{id}/{part}", (e) => {
   try { r = $app.findRecordById("messages", e.request.pathValue("id")) } catch (_) {}
   if (!r) return e.json(404, { status: 404, message: "No such message." })
   return staffSend(e, s.staff, r, part)
-}, require(`${__hooks}/lib/scopes.js`).require("staff:files"))
+}, $scopes.require("staff:files"))

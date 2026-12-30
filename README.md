@@ -49,7 +49,7 @@ node tools/setup.cjs local     # PocketOne (the tested version, P1_VERSION) and 
 node tools/setup.cjs start     # then open the link it shows and create your account
 ```
 
-AS2 and the validation need PocketOne 0.0.1-alpha.18 or later (`node:wasi`, `Worker`); the rest also runs on alpha.17.
+The app needs PocketOne 0.0.1-alpha.18 or later (`$scopes`, `node:wasi`, `Worker`): it doesn't run on older releases.
 
 A new database has the partner AZA of the example flows, and their mappings. The EDIFACT flows also need the EDIFACT
 directory D.96A, and `invoice-xrechnung` the validation rules (both below).

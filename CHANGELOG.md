@@ -5,6 +5,16 @@ What is new in each version. How to update your copy: [INSTALL.md](INSTALL.md#a-
 A version is `major.minor.patch`. While it starts with 0, a new minor version (0.**2**.0) may need a step by hand; it is
 then written here. A patch (0.1.**1**) never does.
 
+## 0.3.0 (2026-12-30)
+
+The app now needs PocketOne 0.0.1-alpha.18 or later. Tested with alpha.19.
+
+**By hand:** on your own computer, run `node tools/setup.cjs local` after `git pull`: it gets the new PocketOne. On
+alpha.17 or older the app doesn't start. PocketHost upgrades PocketOne by itself.
+
+- The code for PocketOne before alpha.18 (`$apiTokens`) is removed.
+- The login page and the shell bar have links to the code on GitHub.
+
 ## 0.2.0 (2026-12-28)
 
 For PocketOne 0.0.1-alpha.18, which replaced `$apiTokens` with `$scopes`. It also runs on alpha.17.
